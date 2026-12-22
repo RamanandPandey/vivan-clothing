@@ -3,12 +3,14 @@ import { SiteLayout } from "./components/SiteLayout";
 import { VivanFoundation } from "./components/VivanFoundation";
 import { CatalogPreview } from "./components/CatalogPreview";
 import { BagDrawer, type BagLine } from "./components/BagDrawer";
-import { SearchModal, WishlistModal, AccountModal } from "./components/UtilityModals";
+import { SearchModal, WishlistModal } from "./components/UtilityModals";
 import { ProductDetailModal } from "./components/ProductDetailModal";
+import { AccountDashboardModal, type OrderRecord } from "./components/AccountDashboardModal";
 import type { CategoryKey, ProductItem } from "./data/catalog";
 
 const BAG_KEY = "vivan_bag";
 const WISH_KEY = "vivan_wishlist";
+const ORDERS_KEY = "vivan_orders";
 
 export function App() {
   const [bagOpen, setBagOpen] = useState(false);
@@ -36,6 +38,15 @@ export function App() {
     }
   });
 
+  const [orders, setOrders] = useState<OrderRecord[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      return JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  });
+
   useEffect(() => {
     localStorage.setItem(BAG_KEY, JSON.stringify(lines));
   }, [lines]);
@@ -43,6 +54,10 @@ export function App() {
   useEffect(() => {
     localStorage.setItem(WISH_KEY, JSON.stringify(wishlistIds));
   }, [wishlistIds]);
+
+  useEffect(() => {
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+  }, [orders]);
 
   const addToBag = (product: ProductItem) => {
     setLines((prev) => {
@@ -72,6 +87,27 @@ export function App() {
     );
 
   const remove = (id: string) => setLines((prev) => prev.filter((l) => l.product.id !== id));
+
+  const handleClearBagAndRecordOrder = () => {
+    const totalInr = lines.reduce((sum, l) => sum + l.product.priceInr * l.qty, 0);
+    const itemsCount = lines.reduce((sum, l) => sum + l.qty, 0);
+    if (itemsCount > 0) {
+      const newOrder: OrderRecord = {
+        id: `VVN-${Math.floor(100000 + Math.random() * 900000)}`,
+        date: new Date().toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        }),
+        totalInr,
+        itemsCount,
+        status: "Confirmed",
+        addressSummary: "Ahmedabad Studio Dispatch",
+      };
+      setOrders((prev) => [newOrder, ...prev]);
+    }
+    setLines([]);
+  };
 
   const bagCount = lines.reduce((sum, l) => sum + l.qty, 0);
 
@@ -108,7 +144,7 @@ export function App() {
         onInc={inc}
         onDec={dec}
         onRemove={remove}
-        onClearBag={() => setLines([])}
+        onClearBag={handleClearBagAndRecordOrder}
       />
       <SearchModal
         open={searchOpen}
@@ -124,7 +160,11 @@ export function App() {
         onToggleWish={toggleWish}
         onAddToBag={addToBag}
       />
-      <AccountModal open={accountOpen} onClose={() => setAccountOpen(false)} />
+      <AccountDashboardModal
+        open={accountOpen}
+        onClose={() => setAccountOpen(false)}
+        orders={orders}
+      />
     </SiteLayout>
   );
 }
