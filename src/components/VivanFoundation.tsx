@@ -52,37 +52,59 @@ const CARDS = [
   { num: "04", title: "Lookbook", subtitle: "The season in frames" },
 ];
 
+const SLIDE_MS = 4500;
+
 export function VivanFoundation() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [cycleKey, setCycleKey] = useState(0);
 
   useEffect(() => {
     if (paused) return;
     const timer = window.setInterval(() => {
       setIndex((prev) => (prev + 1) % SLIDES.length);
-    }, 3000); // 1 second chahiye to 3000 ki jagah 1000 kar dena
+      setCycleKey((k) => k + 1);
+    }, SLIDE_MS);
     return () => window.clearInterval(timer);
   }, [paused]);
 
-  const prevSlide = () => setIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length);
-  const nextSlide = () => setIndex((prev) => (prev + 1) % SLIDES.length);
+  const goTo = (nextIdx: number) => {
+    setIndex((nextIdx + SLIDES.length) % SLIDES.length);
+    setCycleKey((k) => k + 1);
+  };
 
   return (
     <main>
-      {/* Full-width Auto-Sliding Hero Banner */}
+      <style>{`
+        @keyframes vivanKenBurns {
+          0% { transform: scale(1.08) translate3d(0, 0, 0); }
+          100% { transform: scale(1.0) translate3d(-1.5%, -1%, 0); }
+        }
+        @keyframes vivanProgress {
+          0% { transform: scaleX(0); }
+          100% { transform: scaleX(1); }
+        }
+      `}</style>
+
+      {/* Luxury Crossfade + Ken Burns Hero Banner */}
       <section
         className="relative mx-auto w-full max-w-[1440px] px-5 pt-6 lg:px-10"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
-        <div className="relative h-[460px] overflow-hidden rounded-[2rem] border border-[#E4E2DD] bg-[#111214] dark:border-[#262930] sm:h-[520px] lg:h-[580px]">
-          {/* Horizontal Left-Slide Track */}
-          <div
-            className="flex h-full transition-transform duration-700 ease-out"
-            style={{ transform: `translateX(-${index * 100}%)` }}
-          >
-            {SLIDES.map((slide) => (
-              <div key={slide.id} className="relative h-full w-full shrink-0">
+        <div className="relative h-[460px] overflow-hidden rounded-[2rem] border border-[#E4E2DD] bg-[#111214] shadow-[0_24px_70px_-25px_rgba(17,18,20,0.35)] dark:border-[#262930] sm:h-[520px] lg:h-[580px]">
+          {SLIDES.map((slide, i) => {
+            const active = i === index;
+            return (
+              <div
+                key={slide.id}
+                aria-hidden={!active}
+                className={`absolute inset-0 transition-all duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  active
+                    ? "pointer-events-auto opacity-100 scale-100"
+                    : "pointer-events-none opacity-0 scale-[1.03]"
+                }`}
+              >
                 <img
                   src={slide.imageUrl}
                   alt={slide.title}
@@ -91,28 +113,54 @@ export function VivanFoundation() {
                       e.currentTarget.src = heroFallback;
                     }
                   }}
-                  className="h-full w-full object-cover object-center transition-transform duration-1000 hover:scale-105"
+                  style={
+                    active && !paused
+                      ? { animation: `vivanKenBurns ${SLIDE_MS + 1000}ms ease-out forwards` }
+                      : undefined
+                  }
+                  className="h-full w-full object-cover object-center"
                 />
-                {/* Dark Gradient Overlay for Crisp Text */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/15" />
 
-                <div className="absolute inset-0 flex flex-col justify-end p-8 sm:p-12 lg:p-16">
-                  <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-black/35 px-4 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-[#F5F6F8] backdrop-blur">
+                {/* Editorial Vignette + Left Scrim */}
+                <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15" />
+
+                {/* Staggered Luxury Copy */}
+                <div className="absolute inset-0 flex flex-col justify-end p-8 sm:p-12 lg:p-16 lg:pl-20">
+                  <span
+                    className={`inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1 text-[11px] font-medium uppercase tracking-[0.2em] text-[#F5F6F8] backdrop-blur-md transition-all duration-700 delay-100 ${
+                      active ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+                    }`}
+                  >
                     <span className="size-1.5 rounded-full bg-[#D49A6A]" />
                     {slide.kicker}
                   </span>
 
-                  <h1 className="mt-4 max-w-2xl text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                  <h1
+                    className={`mt-4 max-w-2xl text-4xl font-bold leading-[1.06] tracking-tight text-white transition-all duration-700 delay-150 sm:text-5xl lg:text-6xl ${
+                      active ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+                    }`}
+                  >
                     {slide.title}
                     <br />
-                    <span className="text-[#D49A6A]">{slide.accent}</span>
+                    <span className="bg-gradient-to-r from-[#E6B88A] via-[#D49A6A] to-[#B87A4B] bg-clip-text text-transparent">
+                      {slide.accent}
+                    </span>
                   </h1>
 
-                  <p className="mt-3 max-w-xl text-sm text-white/80 sm:text-base">
+                  <p
+                    className={`mt-3 max-w-xl text-sm text-white/80 transition-all duration-700 delay-200 sm:text-base ${
+                      active ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+                    }`}
+                  >
                     {slide.desc}
                   </p>
 
-                  <div className="mt-6 flex items-center gap-3">
+                  <div
+                    className={`mt-6 flex items-center gap-4 transition-all duration-700 delay-300 ${
+                      active ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+                    }`}
+                  >
                     <a
                       href="#explore"
                       className="inline-flex items-center gap-2 rounded-full bg-[#FAF9F7] px-6 py-2.5 text-xs font-semibold text-[#111214] transition hover:bg-[#D49A6A]"
@@ -120,46 +168,59 @@ export function VivanFoundation() {
                       Explore Vivan
                       <ArrowRight className="size-3.5" />
                     </a>
-                    <span className="text-[11px] uppercase tracking-widest text-white/60">
+                    <span className="text-[11px] uppercase tracking-[0.2em] text-white/65">
                       {paused ? "Paused" : `0${index + 1} / 0${SLIDES.length}`}
                     </span>
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
+            );
+          })}
 
-          {/* Left / Right Arrows */}
+          {/* Glass Arrows (Clear of Copy) */}
           <button
             type="button"
-            onClick={prevSlide}
+            onClick={() => goTo(index - 1)}
             aria-label="Previous slide"
-            className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full border border-white/25 bg-black/40 p-2.5 text-white backdrop-blur transition hover:bg-[#D49A6A] hover:text-[#111214]"
+            className="absolute left-4 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/20 bg-black/30 p-2.5 text-white/90 backdrop-blur-md transition hover:border-[#D49A6A] hover:bg-[#D49A6A] hover:text-[#111214] lg:left-6"
           >
             <ChevronLeft className="size-4" />
           </button>
           <button
             type="button"
-            onClick={nextSlide}
+            onClick={() => goTo(index + 1)}
             aria-label="Next slide"
-            className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full border border-white/25 bg-black/40 p-2.5 text-white backdrop-blur transition hover:bg-[#D49A6A] hover:text-[#111214]"
+            className="absolute right-4 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/20 bg-black/30 p-2.5 text-white/90 backdrop-blur-md transition hover:border-[#D49A6A] hover:bg-[#D49A6A] hover:text-[#111214] lg:right-6"
           >
             <ChevronRight className="size-4" />
           </button>
 
-          {/* Bottom Dot Indicators */}
-          <div className="absolute bottom-6 right-8 flex items-center gap-2">
+          {/* Editorial Indicator Pills */}
+          <div className="absolute bottom-6 right-8 z-10 flex items-center gap-2">
             {SLIDES.map((s, i) => (
               <button
                 key={s.id}
                 type="button"
-                onClick={() => setIndex(i)}
+                onClick={() => goTo(i)}
                 aria-label={`Go to slide ${i + 1}`}
-                className={`h-1.5 rounded-full transition-all ${
-                  i === index ? "w-7 bg-[#D49A6A]" : "w-2 bg-white/50 hover:bg-white"
+                className={`h-1.5 rounded-full transition-all duration-500 ${
+                  i === index ? "w-8 bg-[#D49A6A]" : "w-2 bg-white/45 hover:bg-white/80"
                 }`}
               />
             ))}
+          </div>
+
+          {/* Hairline Autoplay Progress Bar */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[2px] bg-white/15">
+            <div
+              key={`${index}-${cycleKey}`}
+              style={{
+                transformOrigin: "left",
+                animation: `vivanProgress ${SLIDE_MS}ms linear forwards`,
+                animationPlayState: paused ? "paused" : "running",
+              }}
+              className="h-full w-full bg-[#D49A6A]"
+            />
           </div>
         </div>
       </section>
