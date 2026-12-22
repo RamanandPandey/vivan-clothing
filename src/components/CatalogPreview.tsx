@@ -41,23 +41,39 @@ export function CatalogPreview({ onAddToBag }: { onAddToBag: (product: ProductIt
         {items.map((item) => (
           <article
             key={item.id}
-            className="flex flex-col justify-between rounded-3xl border border-[#E4E2DD] bg-[#F2F1EE] p-6 transition hover:-translate-y-1 hover:border-[#B87A4B] dark:border-[#262930] dark:bg-[#15171B]"
+            className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-[#E4E2DD] bg-[#F2F1EE] transition hover:-translate-y-1 hover:border-[#B87A4B] dark:border-[#262930] dark:bg-[#15171B]"
           >
-            <div>
-              <span className="inline-block rounded-full border border-[#B87A4B]/40 px-3 py-0.5 text-[11px] font-medium text-[#B87A4B]">
-                {item.tag} · {item.category}
-              </span>
-              <h3 className="mt-4 text-lg font-semibold">{item.name}</h3>
+            <div className="aspect-[4/3] w-full overflow-hidden bg-[#E4E2DD]/50 dark:bg-[#0B0C0E]">
+              <img
+                src={item.imageUrl}
+                alt={item.name}
+                loading="lazy"
+                onError={(e) => {
+                  if (e.currentTarget.src !== item.fallbackUrl) {
+                    e.currentTarget.src = item.fallbackUrl;
+                  }
+                }}
+                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              />
             </div>
-            <div className="mt-6 flex items-center justify-between border-t border-[#E4E2DD] pt-4 dark:border-[#262930]">
-              <span className="text-base font-bold tabular-nums">{formatInr(item.priceInr)}</span>
-              <button
-                type="button"
-                onClick={() => onAddToBag(item)}
-                className="rounded-full bg-[#111214] px-4 py-1.5 text-xs font-semibold text-[#FAF9F7] transition hover:bg-[#B87A4B] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
-              >
-                Add to Bag
-              </button>
+
+            <div className="flex flex-1 flex-col justify-between p-6">
+              <div>
+                <span className="inline-block rounded-full border border-[#B87A4B]/40 px-3 py-0.5 text-[11px] font-medium text-[#B87A4B]">
+                  {item.tag} · {item.category}
+                </span>
+                <h3 className="mt-3 text-lg font-semibold">{item.name}</h3>
+              </div>
+              <div className="mt-6 flex items-center justify-between border-t border-[#E4E2DD] pt-4 dark:border-[#262930]">
+                <span className="text-base font-bold tabular-nums">{formatInr(item.priceInr)}</span>
+                <button
+                  type="button"
+                  onClick={() => onAddToBag(item)}
+                  className="rounded-full bg-[#111214] px-4 py-1.5 text-xs font-semibold text-[#FAF9F7] transition hover:bg-[#B87A4B] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
+                >
+                  Add to Bag
+                </button>
+              </div>
             </div>
           </article>
         ))}
