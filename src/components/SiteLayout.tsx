@@ -1,9 +1,31 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Moon, Sun, Search, User, Heart, ShoppingBag } from "lucide-react";
+import type { CategoryKey } from "../data/catalog";
 
 const THEME_KEY = "vivan_theme";
+const NAV_ITEMS: Exclude<CategoryKey, "All">[] = ["Men", "Women", "Kids", "Lookbook"];
 
-export function SiteLayout({ children }: { children: ReactNode }) {
+interface SiteLayoutProps {
+  children: ReactNode;
+  bagCount?: number;
+  onOpenBag?: () => void;
+  onOpenSearch?: () => void;
+  onOpenWishlist?: () => void;
+  onOpenAccount?: () => void;
+  wishlistCount?: number;
+  onSelectCategory?: (category: CategoryKey) => void;
+}
+
+export function SiteLayout({
+  children,
+  bagCount = 0,
+  onOpenBag,
+  onOpenSearch,
+  onOpenWishlist,
+  onOpenAccount,
+  wishlistCount = 0,
+  onSelectCategory,
+}: SiteLayoutProps) {
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     return localStorage.getItem(THEME_KEY) === "dark";
@@ -20,6 +42,14 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     }
   }, [isDark]);
 
+  const handleNavClick = (cat: CategoryKey) => {
+    onSelectCategory?.(cat);
+    const el = document.getElementById("catalog");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#FAF9F7] text-[#111214] transition-colors dark:bg-[#0B0C0E] dark:text-[#F5F6F8]">
       <header className="sticky top-0 z-40 border-b border-[#E4E2DD] bg-[#FAF9F7]/90 backdrop-blur dark:border-[#262930] dark:bg-[#0B0C0E]/90">
@@ -32,26 +62,57 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           </a>
 
           <nav className="hidden items-center gap-7 text-xs font-medium tracking-wider uppercase md:flex">
-            <a href="#explore" className="hover:text-[#B87A4B]">Men</a>
-            <a href="#explore" className="hover:text-[#B87A4B]">Women</a>
-            <a href="#explore" className="hover:text-[#B87A4B]">Kids</a>
-            <a href="#explore" className="hover:text-[#B87A4B]">Lookbook</a>
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => handleNavClick(item)}
+                className="uppercase hover:text-[#B87A4B]"
+              >
+                {item}
+              </button>
+            ))}
           </nav>
 
           <div className="flex items-center gap-3">
-            <button type="button" aria-label="Search" className="p-1.5 hover:text-[#B87A4B]">
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label="Search"
+              className="p-1.5 hover:text-[#B87A4B]"
+            >
               <Search className="size-4" />
             </button>
-            <button type="button" aria-label="Account" className="p-1.5 hover:text-[#B87A4B]">
+            <button
+              type="button"
+              onClick={onOpenAccount}
+              aria-label="Account"
+              className="p-1.5 hover:text-[#B87A4B]"
+            >
               <User className="size-4" />
             </button>
-            <button type="button" aria-label="Wishlist" className="p-1.5 hover:text-[#B87A4B]">
+            <button
+              type="button"
+              onClick={onOpenWishlist}
+              aria-label="Wishlist"
+              className="relative p-1.5 hover:text-[#B87A4B]"
+            >
               <Heart className="size-4" />
+              {wishlistCount > 0 && (
+                <span className="absolute -right-1 -top-1 inline-flex size-4 items-center justify-center rounded-full bg-[#111214] text-[10px] font-semibold text-white dark:bg-[#D49A6A] dark:text-[#0B0C0E]">
+                  {wishlistCount}
+                </span>
+              )}
             </button>
-            <button type="button" aria-label="Bag" className="relative p-1.5 hover:text-[#B87A4B]">
+            <button
+              type="button"
+              onClick={onOpenBag}
+              aria-label="Bag"
+              className="relative p-1.5 hover:text-[#B87A4B]"
+            >
               <ShoppingBag className="size-4" />
               <span className="absolute -right-1 -top-1 inline-flex size-4 items-center justify-center rounded-full bg-[#B87A4B] text-[10px] font-semibold text-white">
-                0
+                {bagCount}
               </span>
             </button>
             <button
