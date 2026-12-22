@@ -51,6 +51,7 @@ export function App() {
     <SiteLayout bagCount={bagCount} onOpenBag={() => setBagOpen(true)}>
       <VivanFoundation />
       <CatalogPreview onAddToBag={addToBag} />
+      <CatalogPreview onAddToBag={addToBag} />
       <BagDrawer
         open={bagOpen}
         lines={lines}
@@ -58,6 +59,7 @@ export function App() {
         onInc={inc}
         onDec={dec}
         onRemove={remove}
+        onClearBag={() => setLines([])}
       />
     </SiteLayout>
   );
