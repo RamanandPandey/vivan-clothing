@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { PRODUCTS, formatInr, type CategoryKey } from "../data/catalog";
+import { PRODUCTS, formatInr, type CategoryKey, type ProductItem } from "../data/catalog";
 
 const TABS: CategoryKey[] = ["All", "Men", "Women", "Kids", "Lookbook"];
 
-export function CatalogPreview() {
+export function CatalogPreview({ onAddToBag }: { onAddToBag: (product: ProductItem) => void }) {
   const [active, setActive] = useState<CategoryKey>("All");
   const items = active === "All" ? PRODUCTS : PRODUCTS.filter((p) => p.category === active);
 
@@ -51,9 +51,13 @@ export function CatalogPreview() {
             </div>
             <div className="mt-6 flex items-center justify-between border-t border-[#E4E2DD] pt-4 dark:border-[#262930]">
               <span className="text-base font-bold tabular-nums">{formatInr(item.priceInr)}</span>
-              <span className="text-xs font-medium text-[#5A5E66] dark:text-[#9CA3AF]">
-                Ready to dispatch
-              </span>
+              <button
+                type="button"
+                onClick={() => onAddToBag(item)}
+                className="rounded-full bg-[#111214] px-4 py-1.5 text-xs font-semibold text-[#FAF9F7] transition hover:bg-[#B87A4B] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
+              >
+                Add to Bag
+              </button>
             </div>
           </article>
         ))}
