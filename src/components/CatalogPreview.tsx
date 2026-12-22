@@ -1,0 +1,63 @@
+import { useState } from "react";
+import { PRODUCTS, formatInr, type CategoryKey } from "../data/catalog";
+
+const TABS: CategoryKey[] = ["All", "Men", "Women", "Kids", "Lookbook"];
+
+export function CatalogPreview() {
+  const [active, setActive] = useState<CategoryKey>("All");
+  const items = active === "All" ? PRODUCTS : PRODUCTS.filter((p) => p.category === active);
+
+  return (
+    <section className="mx-auto w-full max-w-[1440px] px-5 pb-24 lg:px-10">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E4E2DD] pb-5 dark:border-[#262930]">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B87A4B]">
+            Part 3 — Catalog Preview
+          </p>
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight lg:text-3xl">
+            Selected Pieces
+          </h2>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {TABS.map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActive(tab)}
+              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                active === tab
+                  ? "bg-[#111214] text-[#FAF9F7] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
+                  : "border border-[#E4E2DD] text-[#5A5E66] hover:border-[#B87A4B] dark:border-[#262930] dark:text-[#9CA3AF]"
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item) => (
+          <article
+            key={item.id}
+            className="flex flex-col justify-between rounded-3xl border border-[#E4E2DD] bg-[#F2F1EE] p-6 transition hover:-translate-y-1 hover:border-[#B87A4B] dark:border-[#262930] dark:bg-[#15171B]"
+          >
+            <div>
+              <span className="inline-block rounded-full border border-[#B87A4B]/40 px-3 py-0.5 text-[11px] font-medium text-[#B87A4B]">
+                {item.tag} · {item.category}
+              </span>
+              <h3 className="mt-4 text-lg font-semibold">{item.name}</h3>
+            </div>
+            <div className="mt-6 flex items-center justify-between border-t border-[#E4E2DD] pt-4 dark:border-[#262930]">
+              <span className="text-base font-bold tabular-nums">{formatInr(item.priceInr)}</span>
+              <span className="text-xs font-medium text-[#5A5E66] dark:text-[#9CA3AF]">
+                Ready to dispatch
+              </span>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
