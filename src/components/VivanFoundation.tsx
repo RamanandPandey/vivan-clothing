@@ -9,7 +9,7 @@ const STUDIO_CARDS = [
 
 export function VivanFoundation() {
   return (
-    <main className="min-h-screen bg-[#FAF9F7] text-[#111214]">
+    <main>
       <section className="mx-auto flex w-full max-w-[1440px] flex-col items-center px-5 pb-16 pt-20 text-center lg:px-10 lg:pb-24 lg:pt-32">
         <p className="inline-flex items-center gap-2 rounded-full border border-[#E4E2DD] bg-[#F2F1EE] px-4 py-1.5 text-xs font-medium text-[#5A5E66]">
           <span className="size-1.5 rounded-full bg-[#B87A4B]" aria-hidden="true" />
