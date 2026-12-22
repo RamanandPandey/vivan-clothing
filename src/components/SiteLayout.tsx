@@ -1,9 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Moon, Sun, Search, User, Heart, ShoppingBag } from "lucide-react";
+import { Moon, Sun, Search, User, Heart, ShoppingBag, Menu, X } from "lucide-react";
 import type { CategoryKey } from "../data/catalog";
+import { PolicyModal, type PolicyKey } from "./PolicyModal";
 
 const THEME_KEY = "vivan_theme";
 const NAV_ITEMS: Exclude<CategoryKey, "All">[] = ["Men", "Women", "Kids", "Lookbook"];
+const BRAND_LINKS: PolicyKey[] = ["About Us", "Careers", "Contact"];
+const POLICY_LINKS: PolicyKey[] = ["Shipping", "Returns", "Privacy", "Terms"];
 
 interface SiteLayoutProps {
   children: ReactNode;
@@ -30,6 +33,8 @@ export function SiteLayout({
     if (typeof window === "undefined") return false;
     return localStorage.getItem(THEME_KEY) === "dark";
   });
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activePolicy, setActivePolicy] = useState<PolicyKey | null>(null);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -44,6 +49,7 @@ export function SiteLayout({
 
   const handleNavClick = (cat: CategoryKey) => {
     onSelectCategory?.(cat);
+    setMobileMenuOpen(false);
     const el = document.getElementById("catalog");
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
@@ -54,12 +60,22 @@ export function SiteLayout({
     <div className="min-h-screen bg-[#FAF9F7] text-[#111214] transition-colors dark:bg-[#0B0C0E] dark:text-[#F5F6F8]">
       <header className="sticky top-0 z-40 border-b border-[#E4E2DD] bg-[#FAF9F7]/90 backdrop-blur dark:border-[#262930] dark:bg-[#0B0C0E]/90">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 lg:px-10">
-          <a href="#" className="flex items-center gap-2.5">
-            <span className="inline-flex size-7 items-center justify-center rounded-md bg-[#111214] text-xs font-bold text-[#FAF9F7] dark:bg-[#F5F6F8] dark:text-[#0B0C0E]">
-              V
-            </span>
-            <span className="text-sm font-bold tracking-[0.18em]">VIVAN CLOTHING</span>
-          </a>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label="Toggle Menu"
+              className="rounded-lg border border-[#E4E2DD] p-1.5 md:hidden dark:border-[#262930]"
+            >
+              {mobileMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
+            </button>
+            <a href="#" className="flex items-center gap-2.5">
+              <span className="inline-flex size-7 items-center justify-center rounded-md bg-[#111214] text-xs font-bold text-[#FAF9F7] dark:bg-[#F5F6F8] dark:text-[#0B0C0E]">
+                V
+              </span>
+              <span className="text-sm font-bold tracking-[0.18em]">VIVAN CLOTHING</span>
+            </a>
+          </div>
 
           <nav className="hidden items-center gap-7 text-xs font-medium tracking-wider uppercase md:flex">
             {NAV_ITEMS.map((item) => (
@@ -74,7 +90,7 @@ export function SiteLayout({
             ))}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={onOpenSearch}
@@ -126,6 +142,36 @@ export function SiteLayout({
             </button>
           </div>
         </div>
+
+        {/* Mobile Slide-Down Menu */}
+        {mobileMenuOpen && (
+          <div className="border-t border-[#E4E2DD] bg-[#FAF9F7] px-5 py-4 md:hidden dark:border-[#262930] dark:bg-[#0B0C0E]">
+            <div className="flex flex-col gap-3 text-xs font-semibold uppercase tracking-wider">
+              {NAV_ITEMS.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => handleNavClick(item)}
+                  className="py-1 text-left hover:text-[#B87A4B]"
+                >
+                  {item}
+                </button>
+              ))}
+              <div className="mt-2 border-t border-[#E4E2DD] pt-3 dark:border-[#262930]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onOpenAccount?.();
+                  }}
+                  className="py-1 text-left text-[#B87A4B]"
+                >
+                  My Account & Saved Addresses
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </header>
 
       {children}
@@ -140,17 +186,37 @@ export function SiteLayout({
               support@vivanclothing.in
             </p>
           </div>
-          <div className="text-xs space-y-2">
+          <div className="space-y-2 text-xs">
             <p className="font-semibold uppercase tracking-wider">Brand</p>
-            <p className="text-[#5A5E66] dark:text-[#9CA3AF]">About Us · Careers · Contact</p>
+            <div className="flex flex-wrap gap-x-2 gap-y-1 text-[#5A5E66] dark:text-[#9CA3AF]">
+              {BRAND_LINKS.map((link) => (
+                <button
+                  key={link}
+                  type="button"
+                  onClick={() => setActivePolicy(link)}
+                  className="hover:text-[#B87A4B]"
+                >
+                  {link}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="text-xs space-y-2">
+          <div className="space-y-2 text-xs">
             <p className="font-semibold uppercase tracking-wider">Policies</p>
-            <p className="text-[#5A5E66] dark:text-[#9CA3AF]">
-              Shipping · Returns · Privacy · Terms
-            </p>
+            <div className="flex flex-wrap gap-x-2 gap-y-1 text-[#5A5E66] dark:text-[#9CA3AF]">
+              {POLICY_LINKS.map((link) => (
+                <button
+                  key={link}
+                  type="button"
+                  onClick={() => setActivePolicy(link)}
+                  className="hover:text-[#B87A4B]"
+                >
+                  {link}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="text-xs space-y-2">
+          <div className="space-y-2 text-xs">
             <p className="font-semibold uppercase tracking-wider">Newsletter</p>
             <div className="flex gap-2">
               <input
@@ -168,6 +234,8 @@ export function SiteLayout({
           </div>
         </div>
       </footer>
+
+      <PolicyModal policy={activePolicy} onClose={() => setActivePolicy(null)} />
     </div>
   );
 }
