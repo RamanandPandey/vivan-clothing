@@ -1,7 +1,10 @@
-import { Heart } from "lucide-react";
+import { useState } from "react";
+import { Heart, ArrowUpDown } from "lucide-react";
 import { PRODUCTS, formatInr, type CategoryKey, type ProductItem } from "../data/catalog";
 
 const TABS: CategoryKey[] = ["All", "Men", "Women", "Kids", "Lookbook"];
+
+type SortKey = "featured" | "price-asc" | "price-desc";
 
 interface CatalogPreviewProps {
   activeCategory: CategoryKey;
@@ -20,38 +23,62 @@ export function CatalogPreview({
   wishlistIds,
   onToggleWish,
 }: CatalogPreviewProps) {
-  const items =
+  const [sortBy, setSortBy] = useState<SortKey>("featured");
+
+  const filtered =
     activeCategory === "All"
       ? PRODUCTS
       : PRODUCTS.filter((p) => p.category === activeCategory);
 
+  const items = [...filtered].sort((a, b) => {
+    if (sortBy === "price-asc") return a.priceInr - b.priceInr;
+    if (sortBy === "price-desc") return b.priceInr - a.priceInr;
+    return 0;
+  });
+
   return (
     <section id="catalog" className="mx-auto w-full max-w-[1440px] scroll-mt-20 px-5 pb-24 lg:px-10">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E4E2DD] pb-5 dark:border-[#262930]">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E4E2DD] pb-5 dark:border-[#262930]">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B87A4B]">
-            Catalog Preview
+            Catalog — {items.length} Pieces
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-tight lg:text-3xl">
             Selected Pieces
           </h2>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {TABS.map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => onChangeCategory(tab)}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                activeCategory === tab
-                  ? "bg-[#111214] text-[#FAF9F7] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
-                  : "border border-[#E4E2DD] text-[#5A5E66] hover:border-[#B87A4B] dark:border-[#262930] dark:text-[#9CA3AF]"
-              }`}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap gap-2">
+            {TABS.map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => onChangeCategory(tab)}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                  activeCategory === tab
+                    ? "bg-[#111214] text-[#FAF9F7] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
+                    : "border border-[#E4E2DD] text-[#5A5E66] hover:border-[#B87A4B] dark:border-[#262930] dark:text-[#9CA3AF]"
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+
+          <label className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E2DD] bg-[#F2F1EE] px-3 py-1.5 text-xs dark:border-[#262930] dark:bg-[#15171B]">
+            <ArrowUpDown className="size-3.5 text-[#B87A4B]" />
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortKey)}
+              aria-label="Sort products"
+              className="bg-transparent text-xs font-medium outline-none"
             >
-              {tab}
-            </button>
-          ))}
+              <option value="featured" className="text-[#111214]">Featured</option>
+              <option value="price-asc" className="text-[#111214]">Price: Low to High</option>
+              <option value="price-desc" className="text-[#111214]">Price: High to Low</option>
+            </select>
+          </label>
         </div>
       </div>
 
