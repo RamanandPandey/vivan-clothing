@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Heart, ArrowUpDown } from "lucide-react";
-import { PRODUCTS, formatInr, type CategoryKey, type ProductItem } from "../data/catalog";
+import { formatInr, type CategoryKey, type ProductItem } from "../data/catalog";
 
 const TABS: CategoryKey[] = ["All", "Men", "Women", "Kids", "Lookbook"];
-
 type SortKey = "featured" | "price-asc" | "price-desc";
 
 interface CatalogPreviewProps {
+  products: ProductItem[];
   activeCategory: CategoryKey;
   onChangeCategory: (cat: CategoryKey) => void;
   onAddToBag: (product: ProductItem) => void;
@@ -16,6 +16,7 @@ interface CatalogPreviewProps {
 }
 
 export function CatalogPreview({
+  products,
   activeCategory,
   onChangeCategory,
   onAddToBag,
@@ -24,11 +25,13 @@ export function CatalogPreview({
   onToggleWish,
 }: CatalogPreviewProps) {
   const [sortBy, setSortBy] = useState<SortKey>("featured");
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const safeProducts = Array.isArray(products) ? products : [];
 
   const filtered =
     activeCategory === "All"
-      ? PRODUCTS
-      : PRODUCTS.filter((p) => p.category === activeCategory);
+      ? safeProducts
+      : safeProducts.filter((p) => p.category === activeCategory);
 
   const items = [...filtered].sort((a, b) => {
     if (sortBy === "price-asc") return a.priceInr - b.priceInr;
@@ -85,11 +88,16 @@ export function CatalogPreview({
       <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => {
           const wished = wishlistIds.includes(item.id);
+          const isHover = hoveredId === item.id;
+          const secondaryImg = item.gallery?.[1] || item.imageUrl;
+
           return (
             <article
               key={item.id}
+              onMouseEnter={() => setHoveredId(item.id)}
+              onMouseLeave={() => setHoveredId(null)}
               onClick={() => onSelectProduct(item)}
-              className="group flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border border-[#E4E2DD] bg-[#F2F1EE] transition hover:-translate-y-1 hover:border-[#B87A4B] dark:border-[#262930] dark:bg-[#15171B]"
+              className="group flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border border-[#E4E2DD] bg-[#F2F1EE] transition duration-300 hover:-translate-y-1.5 hover:border-[#B87A4B] hover:shadow-[0_20px_45px_-25px_rgba(184,122,75,0.45)] dark:border-[#262930] dark:bg-[#15171B]"
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#E4E2DD]/50 dark:bg-[#0B0C0E]">
                 <img
@@ -101,8 +109,28 @@ export function CatalogPreview({
                       e.currentTarget.src = item.fallbackUrl;
                     }
                   }}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  className={`h-full w-full object-cover transition duration-700 ${
+                    isHover && secondaryImg !== item.imageUrl
+                      ? "scale-105 opacity-0"
+                      : "scale-100 opacity-100 group-hover:scale-105"
+                  }`}
                 />
+                {secondaryImg !== item.imageUrl && (
+                  <img
+                    src={secondaryImg}
+                    alt={`${item.name} alternate view`}
+                    loading="lazy"
+                    onError={(e) => {
+                      if (e.currentTarget.src !== item.fallbackUrl) {
+                        e.currentTarget.src = item.fallbackUrl;
+                      }
+                    }}
+                    className={`absolute inset-0 h-full w-full object-cover transition duration-700 ${
+                      isHover ? "scale-105 opacity-100" : "scale-100 opacity-0"
+                    }`}
+                  />
+                )}
+
                 <button
                   type="button"
                   onClick={(e) => {
@@ -123,7 +151,9 @@ export function CatalogPreview({
                   <span className="inline-block rounded-full border border-[#B87A4B]/40 px-3 py-0.5 text-[11px] font-medium text-[#B87A4B]">
                     {item.tag} · {item.category}
                   </span>
-                  <h3 className="mt-3 text-lg font-semibold">{item.name}</h3>
+                  <h3 className="mt-3 text-lg font-semibold transition-colors group-hover:text-[#B87A4B]">
+                    {item.name}
+                  </h3>
                 </div>
                 <div className="mt-6 flex items-center justify-between border-t border-[#E4E2DD] pt-4 dark:border-[#262930]">
                   <span className="text-base font-bold tabular-nums">{formatInr(item.priceInr)}</span>
