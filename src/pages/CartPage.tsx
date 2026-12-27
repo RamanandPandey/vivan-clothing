@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, CheckCircle2 } from "lucide-react";
 import { formatInr, type ProductItem } from "../data/catalog";
+import "./CartPage.css";
 
 export interface BagLine {
   product: ProductItem;
@@ -35,6 +36,7 @@ export function CartPage({ lines, onInc, onDec, onRemove, onPlaceOrder }: CartPa
   const subtotal = lines.reduce((sum, l) => sum + l.product.priceInr * l.qty, 0);
   const shipping = subtotal === 0 || subtotal >= 9999 ? 0 : 250;
   const total = subtotal + shipping;
+  const totalItems = lines.reduce((s, l) => s + l.qty, 0);
 
   const handleCheckout = (e: FormEvent) => {
     e.preventDefault();
@@ -55,29 +57,22 @@ export function CartPage({ lines, onInc, onDec, onRemove, onPlaceOrder }: CartPa
 
   if (confirmedOrderId) {
     return (
-      <section className="mx-auto min-h-[70vh] max-w-[900px] px-5 py-16 lg:px-10">
-        <div className="rounded-3xl border border-[#E4E2DD] bg-[#F2F1EE] p-8 text-center dark:border-[#262930] dark:bg-[#15171B]">
-          <CheckCircle2 className="mx-auto size-12 text-emerald-600" />
-          <p className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#B87A4B]">
+      <section className="cp-section">
+        <div className="cp-confirmed">
+          <CheckCircle2 size={46} color="#0D1B2A" />
+          <p className="cp-count" style={{ marginTop: 14 }}>
             Order Confirmed
           </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">Order #{confirmedOrderId}</h1>
-          <p className="mx-auto mt-3 max-w-md text-sm text-[#5A5E66] dark:text-[#9CA3AF]">
+          <h1 className="cp-confirmed-title">Order #{confirmedOrderId}</h1>
+          <p className="cp-confirmed-copy">
             Your order has been placed successfully. You can track status and dispatch details in
             your account.
           </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => navigate("/account")}
-              className="rounded-full bg-[#111214] px-6 py-2.5 text-xs font-semibold text-[#FAF9F7] transition hover:bg-[#B87A4B] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
-            >
+          <div className="cp-confirmed-actions">
+            <button type="button" onClick={() => navigate("/account")} className="cp-primary-btn">
               View Order in Account
             </button>
-            <Link
-              to="/"
-              className="rounded-full border border-[#E4E2DD] px-6 py-2.5 text-xs font-semibold hover:border-[#B87A4B] dark:border-[#262930]"
-            >
+            <Link to="/" className="cp-secondary-btn">
               Continue Shopping
             </Link>
           </div>
@@ -87,44 +82,33 @@ export function CartPage({ lines, onInc, onDec, onRemove, onPlaceOrder }: CartPa
   }
 
   return (
-    <section className="mx-auto min-h-[75vh] max-w-[1440px] px-5 py-10 lg:px-10">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E4E2DD] pb-5 dark:border-[#262930]">
+    <section className="cp-section">
+      <div className="cp-header">
         <div>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5A5E66] hover:text-[#B87A4B] dark:text-[#9CA3AF]"
-          >
-            <ArrowLeft className="size-3.5" /> Back to Storefront
+          <Link to="/" className="cp-back-link">
+            <ArrowLeft size={14} /> Back to Storefront
           </Link>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">Shopping Bag</h1>
+          <h1 className="cp-title">Shopping Bag</h1>
         </div>
-        <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B87A4B]">
-          {lines.reduce((s, l) => s + l.qty, 0)} Items
-        </span>
+        <span className="cp-count">{totalItems} Items</span>
       </div>
 
       {lines.length === 0 ? (
-        <div className="mt-12 rounded-3xl border border-[#E4E2DD] bg-[#F2F1EE] p-12 text-center dark:border-[#262930] dark:bg-[#15171B]">
-          <ShoppingBag className="mx-auto size-10 text-[#B87A4B]" />
-          <h2 className="mt-4 text-xl font-semibold">Your bag is currently empty</h2>
-          <p className="mt-2 text-sm text-[#5A5E66] dark:text-[#9CA3AF]">
+        <div className="cp-empty">
+          <ShoppingBag size={40} color="#0D1B2A" />
+          <h2 className="cp-empty-title">Your bag is currently empty</h2>
+          <p className="cp-empty-copy">
             Add pieces from our catalog or category collections to get started.
           </p>
-          <Link
-            to="/"
-            className="mt-6 inline-flex rounded-full bg-[#111214] px-6 py-2.5 text-xs font-semibold text-[#FAF9F7] transition hover:bg-[#B87A4B] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
-          >
+          <Link to="/" className="cp-primary-btn" style={{ marginTop: 24 }}>
             Explore Collection
           </Link>
         </div>
       ) : (
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1.45fr_1fr]">
-          <div className="space-y-4">
+        <div className="cp-grid">
+          <div className="cp-items">
             {lines.map(({ product, qty }) => (
-              <div
-                key={product.id}
-                className="flex flex-col gap-4 rounded-3xl border border-[#E4E2DD] bg-[#F2F1EE] p-4 sm:flex-row sm:items-center dark:border-[#262930] dark:bg-[#15171B]"
-              >
+              <div key={product.id} className="cp-item">
                 <img
                   src={product.imageUrl}
                   alt={product.name}
@@ -133,96 +117,91 @@ export function CartPage({ lines, onInc, onDec, onRemove, onPlaceOrder }: CartPa
                       e.currentTarget.src = product.fallbackUrl;
                     }
                   }}
-                  className="h-28 w-full rounded-2xl object-cover sm:w-24"
+                  className="cp-item-img"
                 />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#B87A4B]">
+
+                <div className="cp-item-meta">
+                  <p className="cp-item-tag">
                     {product.category} · {product.tag}
                   </p>
-                  <h2 className="mt-0.5 text-base font-semibold">{product.name}</h2>
-                  <p className="mt-1 text-sm font-bold tabular-nums">
-                    {formatInr(product.priceInr)}
-                  </p>
+                  <h2 className="cp-item-title">{product.name}</h2>
+                  <p className="cp-item-price">{formatInr(product.priceInr)}</p>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 sm:justify-end">
-                  <div className="inline-flex items-center rounded-full border border-[#E4E2DD] bg-[#FAF9F7] dark:border-[#262930] dark:bg-[#0B0C0E]">
+                <div className="cp-item-actions">
+                  <div className="cp-qty-box">
                     <button
                       type="button"
                       onClick={() => onDec(product.id)}
                       aria-label="Decrease quantity"
-                      className="p-2 hover:text-[#B87A4B]"
+                      className="cp-qty-btn"
                     >
-                      <Minus className="size-3.5" />
+                      <Minus size={14} />
                     </button>
-                    <span className="px-3 text-xs font-bold tabular-nums">{qty}</span>
+                    <span className="cp-qty-val">{qty}</span>
                     <button
                       type="button"
                       onClick={() => onInc(product.id)}
                       aria-label="Increase quantity"
-                      className="p-2 hover:text-[#B87A4B]"
+                      className="cp-qty-btn"
                     >
-                      <Plus className="size-3.5" />
+                      <Plus size={14} />
                     </button>
                   </div>
+
                   <button
                     type="button"
                     onClick={() => onRemove(product.id)}
                     aria-label={`Remove ${product.name}`}
-                    className="p-2 text-[#5A5E66] hover:text-red-600"
+                    className="cp-remove-btn"
                   >
-                    <Trash2 className="size-4" />
+                    <Trash2 size={16} />
                   </button>
                 </div>
               </div>
             ))}
           </div>
 
-          <form
-            onSubmit={handleCheckout}
-            className="h-fit space-y-4 rounded-3xl border border-[#E4E2DD] bg-[#F2F1EE] p-6 dark:border-[#262930] dark:bg-[#15171B]"
-          >
-            <h2 className="text-lg font-bold">Order Summary & Dispatch</h2>
+          <form onSubmit={handleCheckout} className="cp-summary">
+            <h2 className="cp-summary-title">Order Summary & Dispatch</h2>
 
-            <div className="space-y-2 border-y border-[#E4E2DD] py-4 text-sm dark:border-[#262930]">
-              <div className="flex justify-between">
-                <span className="text-[#5A5E66] dark:text-[#9CA3AF]">Subtotal</span>
-                <span className="font-semibold tabular-nums">{formatInr(subtotal)}</span>
+            <div className="cp-breakdown">
+              <div className="cp-row">
+                <span>Subtotal</span>
+                <strong>{formatInr(subtotal)}</strong>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#5A5E66] dark:text-[#9CA3AF]">Shipping (Delhivery)</span>
-                <span className="font-semibold tabular-nums">
-                  {shipping === 0 ? "FREE" : formatInr(shipping)}
-                </span>
+              <div className="cp-row">
+                <span>Shipping (Delhivery)</span>
+                <strong>{shipping === 0 ? "FREE" : formatInr(shipping)}</strong>
               </div>
-              <div className="flex justify-between pt-2 text-base font-bold">
+              <div className="cp-row cp-total">
                 <span>Total</span>
-                <span className="text-[#B87A4B] tabular-nums">{formatInr(total)}</span>
+                <strong>{formatInr(total)}</strong>
               </div>
             </div>
 
-            <div className="space-y-3">
+            <div className="cp-fields">
               <input
                 required
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="Full Name"
-                className="w-full rounded-xl border border-[#E4E2DD] bg-[#FAF9F7] px-3.5 py-2.5 text-xs dark:border-[#262930] dark:bg-[#0B0C0E]"
+                className="cp-input"
               />
-              <div className="grid grid-cols-2 gap-3">
+              <div className="cp-field-row">
                 <input
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="10-digit Mobile"
-                  className="w-full rounded-xl border border-[#E4E2DD] bg-[#FAF9F7] px-3.5 py-2.5 text-xs dark:border-[#262930] dark:bg-[#0B0C0E]"
+                  className="cp-input"
                 />
                 <input
                   required
                   value={pincode}
                   onChange={(e) => setPincode(e.target.value)}
                   placeholder="Pincode (e.g. 380001)"
-                  className="w-full rounded-xl border border-[#E4E2DD] bg-[#FAF9F7] px-3.5 py-2.5 text-xs dark:border-[#262930] dark:bg-[#0B0C0E]"
+                  className="cp-input"
                 />
               </div>
               <textarea
@@ -231,41 +210,30 @@ export function CartPage({ lines, onInc, onDec, onRemove, onPlaceOrder }: CartPa
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="House / Street / Landmark / City"
-                className="w-full rounded-xl border border-[#E4E2DD] bg-[#FAF9F7] px-3.5 py-2.5 text-xs dark:border-[#262930] dark:bg-[#0B0C0E]"
+                className="cp-textarea"
               />
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="cp-pay-grid">
                 <button
                   type="button"
                   onClick={() => setPaymentMode("UPI_QR_VERIFY")}
-                  className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                    paymentMode === "UPI_QR_VERIFY"
-                      ? "border-[#B87A4B] bg-[#B87A4B]/15 text-[#B87A4B]"
-                      : "border-[#E4E2DD] dark:border-[#262930]"
-                  }`}
+                  className={`cp-pay-btn ${paymentMode === "UPI_QR_VERIFY" ? "active" : ""}`}
                 >
                   UPI / Online
                 </button>
                 <button
                   type="button"
                   onClick={() => setPaymentMode("COD")}
-                  className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                    paymentMode === "COD"
-                      ? "border-[#B87A4B] bg-[#B87A4B]/15 text-[#B87A4B]"
-                      : "border-[#E4E2DD] dark:border-[#262930]"
-                  }`}
+                  className={`cp-pay-btn ${paymentMode === "COD" ? "active" : ""}`}
                 >
                   Cash on Delivery
                 </button>
               </div>
             </div>
 
-            {error && <p className="text-xs font-medium text-red-600">{error}</p>}
+            {error && <p className="cp-error">{error}</p>}
 
-            <button
-              type="submit"
-              className="w-full rounded-full bg-[#111214] py-3 text-xs font-bold uppercase tracking-wider text-[#FAF9F7] transition hover:bg-[#B87A4B] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
-            >
+            <button type="submit" className="cp-submit">
               Place Order · {formatInr(total)}
             </button>
           </form>

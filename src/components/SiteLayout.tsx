@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Moon, Sun, Search, User, Heart, ShoppingBag, Menu, X, ChevronDown } from "lucide-react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Moon, Sun, Search, User, Heart, ShoppingBag, Menu, X } from "lucide-react";
 import type { CategoryKey, ProductItem } from "../data/catalog";
 import { PolicyModal, type PolicyKey } from "./PolicyModal";
-import { VivanMegaMenu } from "./VivanMegaMenu";
+import "./SiteLayout.css";
 
 const THEME_KEY = "vivan_theme";
 const NEWSLETTER_KEY = "vivan_newsletter";
@@ -45,36 +45,27 @@ export function SiteLayout({
     if (typeof window === "undefined") return false;
     return localStorage.getItem(THEME_KEY) === "dark";
   });
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [megaOpen, setMegaOpen] = useState(false);
-  const [searchExpanded, setSearchExpanded] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [inlineQuery, setInlineQuery] = useState("");
   const [activePolicy, setActivePolicy] = useState<PolicyKey | null>(null);
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterMsg, setNewsletterMsg] = useState<string | null>(null);
 
-  const searchInputRef = useRef<HTMLInputElement>(null);
-
   useEffect(() => {
     const root = document.documentElement;
     if (isDark) {
+      root.setAttribute("data-theme", "dark");
       root.classList.add("dark");
       localStorage.setItem(THEME_KEY, "dark");
     } else {
+      root.removeAttribute("data-theme");
       root.classList.remove("dark");
       localStorage.setItem(THEME_KEY, "light");
     }
   }, [isDark]);
 
-  useEffect(() => {
-    if (searchExpanded) {
-      searchInputRef.current?.focus();
-    }
-  }, [searchExpanded]);
-
   const handleNavCategory = (cat: Exclude<CategoryKey, "All">) => {
-    setMobileMenuOpen(false);
-    setMegaOpen(false);
+    setDrawerOpen(false);
     if (onOpenCategoryPage) {
       onOpenCategoryPage(cat);
     } else {
@@ -113,357 +104,300 @@ export function SiteLayout({
             p.category.toLowerCase().includes(normalizedQuery) ||
             p.tag.toLowerCase().includes(normalizedQuery)
         )
-        .slice(0, 5)
+        .slice(0, 6)
     : [];
 
   return (
-    <div className="min-h-screen bg-[#FAF9F7] text-[#111214] transition-colors dark:bg-[#0B0C0E] dark:text-[#F5F6F8]">
-      <div onMouseLeave={() => setMegaOpen(false)} className="sticky top-0 z-40">
-        <header className="border-b border-[#E4E2DD] bg-[#FAF9F7]/92 backdrop-blur-xl dark:border-[#262930] dark:bg-[#0B0C0E]/92">
-          <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-5 lg:px-10">
-            <div className="flex shrink-0 items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((v) => !v)}
-                aria-label="Toggle Menu"
-                className="rounded-lg border border-[#E4E2DD] p-1.5 md:hidden dark:border-[#262930]"
-              >
-                {mobileMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
-              </button>
-              <a href="#" className="flex items-center gap-2.5">
-                {brandLogoUrl ? (
-                  <img
-                    src={brandLogoUrl}
-                    alt="Vivan Clothing"
-                    className="size-7 rounded-md bg-white object-contain p-0.5"
-                  />
-                ) : (
-                  <span className="inline-flex size-7 items-center justify-center rounded-md bg-[#111214] text-xs font-bold text-[#FAF9F7] dark:bg-[#F5F6F8] dark:text-[#0B0C0E]">
-                    V
-                  </span>
-                )}
-                <span className="text-sm font-bold tracking-[0.18em]">VIVAN CLOTHING</span>
-              </a>
+    <div className="v-app-shell">
+      <div className="v-header-wrap">
+        <header className="v-header-main">
+          <div className="v-brand-group">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open Menu"
+              className="v-icon-btn"
+            >
+              <Menu size={22} />
+            </button>
+
+            <a href="#" className="v-brand-link">
+              {brandLogoUrl ? (
+                <img
+                  src={brandLogoUrl}
+                  alt="Vivan Clothing"
+                  style={{ width: 30, height: 30, borderRadius: 6, objectFit: "contain", background: "#fff" }}
+                />
+              ) : (
+                <span className="v-brand-mark">V</span>
+              )}
+              <span className="v-brand-name">VIVAN CLOTHING</span>
+            </a>
+          </div>
+
+          <div className="v-search-wrap">
+            <div className="v-search-box">
+              <Search size={18} color="#52606D" />
+              <input
+                type="search"
+                value={inlineQuery}
+                onChange={(e) => setInlineQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && onOpenSearch) onOpenSearch();
+                }}
+                placeholder="Search shirts, t-shirts, winter wear..."
+                className="v-search-input"
+              />
+              {inlineQuery && (
+                <button
+                  type="button"
+                  onClick={() => setInlineQuery("")}
+                  aria-label="Clear search"
+                  style={{ border: "none", background: "transparent", cursor: "pointer", color: "#52606D" }}
+                >
+                  <X size={16} />
+                </button>
+              )}
             </div>
 
-            <nav className="hidden items-center gap-6 text-xs font-medium uppercase tracking-wider lg:flex">
+            {normalizedQuery.length > 0 && (
+              <div className="v-search-dropdown">
+                {inlineMatches.length === 0 ? (
+                  <p style={{ padding: "8px 10px", fontSize: 13, color: "#52606D" }}>
+                    No matching products found.
+                  </p>
+                ) : (
+                  inlineMatches.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        onSelectProduct?.(item);
+                        setInlineQuery("");
+                      }}
+                      className="v-search-item"
+                    >
+                      <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        onError={(e) => {
+                          if (e.currentTarget.src !== item.fallbackUrl) {
+                            e.currentTarget.src = item.fallbackUrl;
+                          }
+                        }}
+                      />
+                      <div>
+                        <div style={{ fontSize: 13, fontWeight: 600 }}>{item.name}</div>
+                        <div style={{ fontSize: 11, color: "#52606D" }}>{item.category}</div>
+                      </div>
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="v-actions">
+            <button type="button" onClick={onOpenAccount} className="v-action-label">
+              <User size={19} />
+              <span className="v-action-text">Account</span>
+            </button>
+
+            <button type="button" onClick={onOpenWishlist} className="v-action-label">
+              <Heart size={19} />
+              <span className="v-action-text">Wishlist</span>
+              {wishlistCount > 0 && <span className="v-badge">{wishlistCount}</span>}
+            </button>
+
+            <button type="button" onClick={onOpenBag} className="v-action-label">
+              <ShoppingBag size={19} />
+              <span className="v-action-text">Bag</span>
+              <span className="v-badge">{bagCount}</span>
+            </button>
+          </div>
+        </header>
+
+        <nav className="v-subnav">
+          <div className="v-subnav-inner">
+            <button
+              type="button"
+              onClick={() => {
+                onSelectCategory?.("All");
+                document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+              }}
+              className="v-subnav-btn"
+            >
+              All Products
+            </button>
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => handleNavCategory(item)}
+                className="v-subnav-btn"
+              >
+                {item}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setActivePolicy("About Us")}
+              className="v-subnav-btn"
+            >
+              About Us
+            </button>
+            <button
+              type="button"
+              onClick={() => setActivePolicy("Contact")}
+              className="v-subnav-btn"
+            >
+              Contact Us
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      {drawerOpen && (
+        <>
+          <div className="v-drawer-backdrop" onClick={() => setDrawerOpen(false)} />
+          <aside className="v-drawer">
+            <div className="v-drawer-head">
+              <strong>Vivan Menu</strong>
               <button
                 type="button"
-                onMouseEnter={() => setMegaOpen(true)}
-                onClick={() => setMegaOpen((prev) => !prev)}
-                className={`inline-flex items-center gap-1 py-5 uppercase transition hover:text-[#B87A4B] ${
-                  megaOpen ? "text-[#B87A4B]" : ""
-                }`}
+                onClick={() => setDrawerOpen(false)}
+                className="v-icon-btn"
+                aria-label="Close Menu"
               >
-                Category
-                <ChevronDown
-                  className={`size-3.5 transition-transform duration-300 ${
-                    megaOpen ? "rotate-180" : ""
-                  }`}
-                />
+                <X size={20} />
               </button>
+            </div>
+            <div className="v-drawer-body">
+              <div className="v-drawer-section">Shop by Category</div>
+              {NAV_ITEMS.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => handleNavCategory(item)}
+                  className="v-drawer-item"
+                >
+                  {item}
+                </button>
+              ))}
+
+              <div className="v-drawer-section">Account & Preferences</div>
               <button
                 type="button"
                 onClick={() => {
-                  setMegaOpen(false);
-                  onSelectCategory?.("All");
-                  document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+                  setDrawerOpen(false);
+                  onOpenAccount?.();
                 }}
-                className="uppercase transition hover:text-[#B87A4B]"
+                className="v-drawer-item"
               >
-                Offers
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNavCategory("New Launch")}
-                className="uppercase transition hover:text-[#B87A4B]"
-              >
-                New Launch
-              </button>
-              <a href="#explore" className="uppercase transition hover:text-[#B87A4B]">
-                Gallery
-              </a>
-              <button
-                type="button"
-                onClick={() => setActivePolicy("About Us")}
-                className="uppercase transition hover:text-[#B87A4B]"
-              >
-                About Us
-              </button>
-              <button
-                type="button"
-                onClick={() => setActivePolicy("Contact")}
-                className="uppercase transition hover:text-[#B87A4B]"
-              >
-                Contact Us
-              </button>
-            </nav>
-
-            <div className="flex items-center gap-2 sm:gap-2.5">
-              <div className="relative flex items-center">
-                <div
-                  className={`flex items-center overflow-hidden rounded-full border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    searchExpanded
-                      ? "w-44 border-[#B87A4B] bg-[#F2F1EE] px-3 py-1 sm:w-60 dark:bg-[#15171B]"
-                      : "w-9 border-transparent bg-transparent"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!searchExpanded) {
-                        setSearchExpanded(true);
-                      } else if (onOpenSearch) {
-                        onOpenSearch();
-                      }
-                    }}
-                    aria-label="Search"
-                    className="shrink-0 p-1 text-[#111214] transition hover:text-[#B87A4B] dark:text-[#F5F6F8]"
-                  >
-                    <Search className="size-4" />
-                  </button>
-                  <input
-                    ref={searchInputRef}
-                    value={inlineQuery}
-                    onChange={(e) => setInlineQuery(e.target.value)}
-                    placeholder="Search Vivan..."
-                    className={`w-full bg-transparent text-xs outline-none transition-opacity duration-200 ${
-                      searchExpanded ? "ml-2 opacity-100" : "pointer-events-none w-0 opacity-0"
-                    }`}
-                  />
-                  {searchExpanded && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setInlineQuery("");
-                        setSearchExpanded(false);
-                      }}
-                      aria-label="Close inline search"
-                      className="shrink-0 p-0.5 text-[#5A5E66] hover:text-[#B87A4B]"
-                    >
-                      <X className="size-3.5" />
-                    </button>
-                  )}
-                </div>
-
-                {searchExpanded && normalizedQuery.length > 0 && (
-                  <div className="absolute right-0 top-11 z-50 w-72 rounded-2xl border border-[#E4E2DD] bg-[#FAF9F7] p-2 shadow-xl dark:border-[#262930] dark:bg-[#0B0C0E]">
-                    {inlineMatches.length === 0 ? (
-                      <p className="px-3 py-2 text-xs text-[#5A5E66] dark:text-[#9CA3AF]">
-                        No matching pieces.
-                      </p>
-                    ) : (
-                      inlineMatches.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            onSelectProduct?.(item);
-                            setSearchExpanded(false);
-                            setInlineQuery("");
-                          }}
-                          className="flex w-full items-center gap-2.5 rounded-xl p-2 text-left transition hover:bg-[#F2F1EE] dark:hover:bg-[#15171B]"
-                        >
-                          <img
-                            src={item.imageUrl}
-                            alt={item.name}
-                            onError={(e) => {
-                              if (e.currentTarget.src !== item.fallbackUrl) {
-                                e.currentTarget.src = item.fallbackUrl;
-                              }
-                            }}
-                            className="size-9 rounded-lg object-cover"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-xs font-semibold">{item.name}</p>
-                            <p className="text-[10px] text-[#B87A4B]">{item.category}</p>
-                          </div>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={onOpenAccount}
-                aria-label="Account"
-                className="p-1.5 transition hover:text-[#B87A4B]"
-              >
-                <User className="size-4" />
-              </button>
-              <button
-                type="button"
-                onClick={onOpenWishlist}
-                aria-label="Wishlist"
-                className="relative p-1.5 transition hover:text-[#B87A4B]"
-              >
-                <Heart className="size-4" />
-                {wishlistCount > 0 && (
-                  <span className="absolute -right-1 -top-1 inline-flex size-4 items-center justify-center rounded-full bg-[#111214] text-[10px] font-semibold text-white dark:bg-[#D49A6A] dark:text-[#0B0C0E]">
-                    {wishlistCount}
-                  </span>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={onOpenBag}
-                aria-label="Bag"
-                className="relative p-1.5 transition hover:text-[#B87A4B]"
-              >
-                <ShoppingBag className="size-4" />
-                <span className="absolute -right-1 -top-1 inline-flex size-4 items-center justify-center rounded-full bg-[#B87A4B] text-[10px] font-semibold text-white">
-                  {bagCount}
-                </span>
+                My Account & Orders
               </button>
               <button
                 type="button"
                 onClick={() => setIsDark((prev) => !prev)}
-                aria-label="Toggle Theme"
-                className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-[#E4E2DD] px-3 py-1 text-xs font-medium transition hover:border-[#B87A4B] dark:border-[#262930]"
+                className="v-drawer-item"
               >
-                {isDark ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
-                <span className="hidden sm:inline">{isDark ? "Light" : "Dark"}</span>
+                <span>Appearance: {isDark ? "Dark" : "Light"}</span>
+                {isDark ? <Sun size={16} /> : <Moon size={16} />}
               </button>
-            </div>
-          </div>
-
-          {mobileMenuOpen && (
-            <div className="border-t border-[#E4E2DD] bg-[#FAF9F7] px-5 py-4 lg:hidden dark:border-[#262930] dark:bg-[#0B0C0E]">
-              <div className="flex flex-col gap-3 text-xs font-semibold uppercase tracking-wider">
-                {NAV_ITEMS.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => handleNavCategory(item)}
-                    className="py-1 text-left transition hover:text-[#B87A4B]"
-                  >
-                    {item}
-                  </button>
-                ))}
+              {onOpenAdmin && (
                 <button
                   type="button"
                   onClick={() => {
-                    setMobileMenuOpen(false);
-                    setActivePolicy("About Us");
+                    setDrawerOpen(false);
+                    onOpenAdmin();
                   }}
-                  className="py-1 text-left transition hover:text-[#B87A4B]"
+                  className="v-drawer-item"
                 >
-                  About Us
+                  Admin Studio Manager
                 </button>
+              )}
+
+              <div className="v-drawer-section">Support</div>
+              {[...BRAND_LINKS, ...POLICY_LINKS].map((link) => (
                 <button
+                  key={link}
                   type="button"
                   onClick={() => {
-                    setMobileMenuOpen(false);
-                    setActivePolicy("Contact");
+                    setDrawerOpen(false);
+                    setActivePolicy(link);
                   }}
-                  className="py-1 text-left transition hover:text-[#B87A4B]"
+                  className="v-drawer-item"
                 >
-                  Contact Us
+                  {link}
                 </button>
-                <div className="mt-2 flex flex-col gap-2 border-t border-[#E4E2DD] pt-3 dark:border-[#262930]">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      onOpenAccount?.();
-                    }}
-                    className="py-1 text-left text-[#B87A4B]"
-                  >
-                    My Account & Saved Addresses
-                  </button>
-                  {onOpenAdmin && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        onOpenAdmin();
-                      }}
-                      className="py-1 text-left text-[#5A5E66] dark:text-[#9CA3AF]"
-                    >
-                      Admin Studio Manager
-                    </button>
-                  )}
-                </div>
-              </div>
+              ))}
             </div>
-          )}
-        </header>
+          </aside>
+        </>
+      )}
 
-        <VivanMegaMenu
-          open={megaOpen}
-          products={products}
-          onClose={() => setMegaOpen(false)}
-          onSelectCategory={(cat) => onSelectCategory?.(cat)}
-          onOpenCategoryPage={(cat) => onOpenCategoryPage?.(cat)}
-          onSelectProduct={(product) => onSelectProduct?.(product)}
-        />
-      </div>
+      <main className="v-main">{children}</main>
 
-      {children}
-
-      <footer className="border-t border-[#E4E2DD] bg-[#F2F1EE] dark:border-[#262930] dark:bg-[#15171B]">
-        <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:px-10">
+      <footer className="v-footer">
+        <div className="v-footer-grid">
           <div>
-            <p className="text-sm font-bold tracking-[0.18em]">VIVAN CLOTHING</p>
-            <p className="mt-3 text-xs leading-relaxed text-[#5A5E66] dark:text-[#9CA3AF]">
+            <div className="v-footer-title">VIVAN CLOTHING</div>
+            <p style={{ fontSize: 13, lineHeight: 1.6, color: "#CBD5E1" }}>
               Ahmedabad, Gujarat, India
               <br />
               support@vivanclothing.in
             </p>
           </div>
-          <div className="space-y-2 text-xs">
-            <p className="font-semibold uppercase tracking-wider">Brand</p>
-            <div className="flex flex-wrap gap-x-2 gap-y-1 text-[#5A5E66] dark:text-[#9CA3AF]">
-              {BRAND_LINKS.map((link) => (
-                <button
-                  key={link}
-                  type="button"
-                  onClick={() => setActivePolicy(link)}
-                  className="transition hover:text-[#B87A4B]"
-                >
-                  {link}
-                </button>
-              ))}
-            </div>
+
+          <div>
+            <div className="v-footer-title">Brand</div>
+            {BRAND_LINKS.map((link) => (
+              <button
+                key={link}
+                type="button"
+                onClick={() => setActivePolicy(link)}
+                className="v-footer-link"
+              >
+                {link}
+              </button>
+            ))}
           </div>
-          <div className="space-y-2 text-xs">
-            <p className="font-semibold uppercase tracking-wider">Policies</p>
-            <div className="flex flex-wrap gap-x-2 gap-y-1 text-[#5A5E66] dark:text-[#9CA3AF]">
-              {POLICY_LINKS.map((link) => (
-                <button
-                  key={link}
-                  type="button"
-                  onClick={() => setActivePolicy(link)}
-                  className="transition hover:text-[#B87A4B]"
-                >
-                  {link}
-                </button>
-              ))}
-            </div>
+
+          <div>
+            <div className="v-footer-title">Policies</div>
+            {POLICY_LINKS.map((link) => (
+              <button
+                key={link}
+                type="button"
+                onClick={() => setActivePolicy(link)}
+                className="v-footer-link"
+              >
+                {link}
+              </button>
+            ))}
           </div>
-          <div className="space-y-2 text-xs">
-            <p className="font-semibold uppercase tracking-wider">Newsletter</p>
-            <form onSubmit={handleNewsletterSubmit} className="flex gap-2">
+
+          <div>
+            <div className="v-footer-title">Newsletter</div>
+            <form onSubmit={handleNewsletterSubmit} className="v-newsletter-form">
               <input
                 type="email"
                 value={newsletterEmail}
                 onChange={(e) => setNewsletterEmail(e.target.value)}
                 placeholder="Email address"
-                className="w-full rounded-full border border-[#E4E2DD] bg-[#FAF9F7] px-3.5 py-2 text-xs text-[#111214] dark:border-[#262930] dark:bg-[#0B0C0E] dark:text-[#F5F6F8]"
+                className="v-newsletter-input"
               />
-              <button
-                type="submit"
-                className="rounded-full bg-[#111214] px-4 py-2 font-semibold text-[#FAF9F7] transition hover:bg-[#B87A4B] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
-              >
+              <button type="submit" className="v-newsletter-btn">
                 Join
               </button>
             </form>
             {newsletterMsg && (
-              <p className="text-[11px] font-medium text-[#B87A4B]">{newsletterMsg}</p>
+              <p style={{ marginTop: 8, fontSize: 12, color: "#93C5FD" }}>{newsletterMsg}</p>
             )}
           </div>
+        </div>
+        <div className="v-footer-bottom">
+          © {new Date().getFullYear()} Vivan Clothing. All rights reserved.
         </div>
       </footer>
 

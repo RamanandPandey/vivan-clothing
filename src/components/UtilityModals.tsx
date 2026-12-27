@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { X, Heart, Search, User, Trash2 } from "lucide-react";
 import { PRODUCTS, formatInr, type ProductItem } from "../data/catalog";
+import "./UtilityModals.css";
 
 interface SearchModalProps {
   open: boolean;
@@ -28,71 +29,74 @@ export function SearchModal({
     : PRODUCTS;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 p-4 pt-20 backdrop-blur-sm">
-      <div className="w-full max-w-2xl rounded-3xl border border-[#E4E2DD] bg-[#FAF9F7] p-6 text-[#111214] dark:border-[#262930] dark:bg-[#0B0C0E] dark:text-[#F5F6F8]">
-        <div className="flex items-center gap-3 border-b border-[#E4E2DD] pb-4 dark:border-[#262930]">
-          <Search className="size-4 text-[#B87A4B]" />
+    <div className="um-backdrop um-backdrop-top" onClick={onClose}>
+      <div className="um-modal um-modal-lg" onClick={(e) => e.stopPropagation()}>
+        <div className="um-head">
+          <Search size={18} color="#52606D" />
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search bandhgala, kurta, linen, kids..."
-            className="w-full bg-transparent text-sm outline-none"
+            className="um-search-input"
           />
-          <button type="button" onClick={onClose} aria-label="Close search">
-            <X className="size-4" />
+          <button type="button" onClick={onClose} aria-label="Close search" className="um-icon-btn">
+            <X size={16} />
           </button>
         </div>
 
-        <div className="mt-4 max-h-96 space-y-2.5 overflow-y-auto">
-          {matches.map((item) => {
-            const wished = wishlistIds.includes(item.id);
-            return (
-              <div
-                key={item.id}
-                className="flex items-center justify-between gap-4 rounded-2xl border border-[#E4E2DD] bg-[#F2F1EE] p-3 dark:border-[#262930] dark:bg-[#15171B]"
-              >
-                <div className="flex items-center gap-3">
-                  <img
-                    src={item.imageUrl}
-                    alt={item.name}
-                    onError={(e) => {
-                      if (e.currentTarget.src !== item.fallbackUrl) {
-                        e.currentTarget.src = item.fallbackUrl;
-                      }
-                    }}
-                    className="size-12 rounded-xl object-cover"
-                  />
-                  <div>
-                    <p className="text-sm font-semibold">{item.name}</p>
-                    <p className="text-xs text-[#B87A4B] tabular-nums">
-                      {item.category} · {formatInr(item.priceInr)}
-                    </p>
+        <div className="um-list">
+          {matches.length === 0 ? (
+            <p className="um-empty" style={{ padding: "12px 4px" }}>
+              No matching pieces found.
+            </p>
+          ) : (
+            matches.map((item) => {
+              const wished = wishlistIds.includes(item.id);
+              return (
+                <div key={item.id} className="um-row-card">
+                  <div className="um-row-left">
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      onError={(e) => {
+                        if (e.currentTarget.src !== item.fallbackUrl) {
+                          e.currentTarget.src = item.fallbackUrl;
+                        }
+                      }}
+                      className="um-thumb"
+                    />
+                    <div>
+                      <p className="um-item-title">{item.name}</p>
+                      <p className="um-item-meta">
+                        {item.category} · {formatInr(item.priceInr)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="um-row-actions">
+                    <button
+                      type="button"
+                      onClick={() => onToggleWish(item.id)}
+                      aria-label="Toggle wishlist"
+                      className="um-wish-btn"
+                    >
+                      <Heart size={14} fill={wished ? "currentColor" : "none"} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onAddToBag(item);
+                        onClose();
+                      }}
+                      className="um-primary-btn"
+                    >
+                      Add
+                    </button>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onToggleWish(item.id)}
-                    aria-label="Toggle wishlist"
-                    className="rounded-full border border-[#E4E2DD] p-2 dark:border-[#262930]"
-                  >
-                    <Heart className={`size-3.5 ${wished ? "fill-[#B87A4B] text-[#B87A4B]" : ""}`} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onAddToBag(item);
-                      onClose();
-                    }}
-                    className="rounded-full bg-[#111214] px-3.5 py-1.5 text-xs font-semibold text-[#FAF9F7] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
-                  >
-                    Add
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
         </div>
       </div>
     </div>
@@ -119,29 +123,31 @@ export function WishlistModal({
   const saved = PRODUCTS.filter((p) => wishlistIds.includes(p.id));
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[2px]">
-      <aside className="flex h-full w-full max-w-md flex-col border-l border-[#E4E2DD] bg-[#FAF9F7] text-[#111214] dark:border-[#262930] dark:bg-[#0B0C0E] dark:text-[#F5F6F8]">
-        <div className="flex items-center justify-between border-b border-[#E4E2DD] px-6 py-4 dark:border-[#262930]">
-          <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em]">
-            <Heart className="size-4 text-[#B87A4B]" /> Wishlist ({saved.length})
+    <div className="um-backdrop um-backdrop-end" onClick={onClose}>
+      <aside className="um-drawer" onClick={(e) => e.stopPropagation()}>
+        <div className="um-head um-drawer-head">
+          <h2 className="um-head-title">
+            <Heart size={16} /> Wishlist ({saved.length})
           </h2>
-          <button type="button" onClick={onClose} aria-label="Close wishlist" className="p-1.5 hover:text-[#B87A4B]">
-            <X className="size-4" />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close wishlist"
+            className="um-icon-btn"
+          >
+            <X size={16} />
           </button>
         </div>
 
-        <div className="flex-1 space-y-3 overflow-y-auto px-6 py-5">
+        <div className="um-drawer-body">
           {saved.length === 0 ? (
-            <p className="text-sm text-[#5A5E66] dark:text-[#9CA3AF]">
+            <p className="um-empty">
               No saved items yet. Tap the heart icon on any piece to save it here.
             </p>
           ) : (
             saved.map((item) => (
-              <div
-                key={item.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-[#E4E2DD] bg-[#F2F1EE] p-3 dark:border-[#262930] dark:bg-[#15171B]"
-              >
-                <div className="flex items-center gap-3">
+              <div key={item.id} className="um-row-card">
+                <div className="um-row-left">
                   <img
                     src={item.imageUrl}
                     alt={item.name}
@@ -150,21 +156,21 @@ export function WishlistModal({
                         e.currentTarget.src = item.fallbackUrl;
                       }
                     }}
-                    className="size-14 rounded-xl object-cover"
+                    className="um-thumb um-thumb-lg"
                   />
                   <div>
-                    <p className="text-sm font-semibold">{item.name}</p>
-                    <p className="text-xs text-[#B87A4B] tabular-nums">{formatInr(item.priceInr)}</p>
+                    <p className="um-item-title">{item.name}</p>
+                    <p className="um-item-meta">{formatInr(item.priceInr)}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="um-row-actions">
                   <button
                     type="button"
                     onClick={() => {
                       onAddToBag(item);
                       onClose();
                     }}
-                    className="rounded-full bg-[#111214] px-3 py-1.5 text-[11px] font-semibold text-[#FAF9F7] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
+                    className="um-primary-btn"
                   >
                     Move to Bag
                   </button>
@@ -172,9 +178,9 @@ export function WishlistModal({
                     type="button"
                     onClick={() => onToggleWish(item.id)}
                     aria-label="Remove from wishlist"
-                    className="p-1 text-[#5A5E66] hover:text-red-500"
+                    className="um-remove-btn"
                   >
-                    <Trash2 className="size-3.5" />
+                    <Trash2 size={15} />
                   </button>
                 </div>
               </div>
@@ -198,21 +204,26 @@ export function AccountModal({ open, onClose }: AccountModalProps) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-3xl border border-[#E4E2DD] bg-[#FAF9F7] p-6 text-[#111214] dark:border-[#262930] dark:bg-[#0B0C0E] dark:text-[#F5F6F8]">
-        <div className="flex items-center justify-between border-b border-[#E4E2DD] pb-3 dark:border-[#262930]">
-          <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em]">
-            <User className="size-4 text-[#B87A4B]" /> Account
+    <div className="um-backdrop" onClick={onClose}>
+      <div className="um-modal um-modal-sm" onClick={(e) => e.stopPropagation()}>
+        <div className="um-head">
+          <h2 className="um-head-title">
+            <User size={16} /> Account
           </h2>
-          <button type="button" onClick={onClose} aria-label="Close account">
-            <X className="size-4" />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close account"
+            className="um-icon-btn"
+          >
+            <X size={16} />
           </button>
         </div>
 
         {signedIn ? (
-          <div className="mt-5 text-center">
-            <p className="text-sm font-semibold">Signed in as {phone}</p>
-            <p className="mt-1 text-xs text-[#5A5E66] dark:text-[#9CA3AF]">
+          <div className="um-signed-in">
+            <p className="um-item-title">Signed in as {phone}</p>
+            <p className="um-empty" style={{ marginTop: 6 }}>
               Your Ahmedabad studio orders & wishlist are synced locally.
             </p>
             <button
@@ -221,7 +232,8 @@ export function AccountModal({ open, onClose }: AccountModalProps) {
                 setSignedIn(false);
                 setPhone("");
               }}
-              className="mt-5 w-full rounded-full border border-[#E4E2DD] py-2.5 text-xs font-semibold uppercase tracking-wider dark:border-[#262930]"
+              className="um-outline-btn-full"
+              style={{ marginTop: 18 }}
             >
               Sign Out
             </button>
@@ -233,24 +245,19 @@ export function AccountModal({ open, onClose }: AccountModalProps) {
               if (!phone.trim()) return;
               setSignedIn(true);
             }}
-            className="mt-5 space-y-4"
+            className="um-form"
           >
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider">
-                Phone or Email
-              </label>
+              <label className="um-label">Phone or Email</label>
               <input
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98765 43210"
-                className="mt-1.5 w-full rounded-xl border border-[#E4E2DD] bg-[#F2F1EE] px-4 py-2.5 text-sm dark:border-[#262930] dark:bg-[#15171B]"
+                className="um-input"
               />
             </div>
-            <button
-              type="submit"
-              className="w-full rounded-full bg-[#111214] py-2.5 text-xs font-semibold uppercase tracking-wider text-[#FAF9F7] hover:bg-[#B87A4B] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
-            >
+            <button type="submit" className="um-primary-btn um-primary-btn-full">
               Continue
             </button>
           </form>

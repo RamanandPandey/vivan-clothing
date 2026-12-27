@@ -1,21 +1,143 @@
-@import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
-    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  }
+:root {
+  /* Option 3: Midnight Navy & Platinum (Light Theme) */
+  --bg-body: #F3F5F8;
+  --bg-surface: #FFFFFF;
+  --bg-header: #0D1B2A;
+  --bg-header-sub: #16263A;
+  --bg-footer: #0D1B2A;
 
-  html,
-  body,
-  body > div {
-    transition: background-color 10ms ease, color 180ms ease;
-  }
+  --text-primary: #101828;
+  --text-secondary: #52606D;
+  --text-on-dark: #F8FAFC;
+  --text-muted-on-dark: #CBD5E1;
 
-  h1,
-  h2,
-  .font-display {
-    font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
-  }
+  --border-color: #D9E2EC;
+  --accent-navy: #0D1B2A;
+  --accent-navy-hover: #1B2E45;
+  --accent-discount: #8C3B2B;
+  --accent-success: #166534;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 3px rgba(13, 27, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(13, 27, 42, 0.10);
+
+  --transition-theme: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
+
+/* Smooth Dark Mode (Account/Settings se toggle hoga) */
+[data-theme='dark'] {
+  --bg-body: #0B1118;
+  --bg-surface: #121B26;
+  --bg-header: #070C12;
+  --bg-header-sub: #0F1722;
+  --bg-footer: #070C12;
+
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-on-dark: #F8FAFC;
+  --text-muted-on-dark: #94A3B8;
+
+  --border-color: #243242;
+  --accent-navy: #E2E8F0;
+  --accent-navy-hover: #FFFFFF;
+  --accent-discount: #D97757;
+  --accent-success: #4ADE80;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body {
+  background-color: var(--bg-body);
+  color: var(--text-primary);
+  transition: var(--transition-theme);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+/* Global Clickable Cursor Fix */
+a,
+button,
+[role='button'],
+input[type='submit'],
+input[type='button'],
+input[type='checkbox'],
+input[type='radio'],
+select,
+summary,
+.clickable,
+.product-card,
+.close-btn,
+.swatch-btn,
+.size-btn {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Container Utility */
+.container {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* Primary Buttons */
+.btn-primary {
+  background-color: var(--accent-navy);
+  color: var(--bg-surface);
+  border: 1px solid var(--accent-navy);
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: transform 0.15s ease, opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-outline:hover {
+  border-color: var(--text-primary);
+}
+

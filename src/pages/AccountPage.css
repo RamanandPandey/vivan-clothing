@@ -1,0 +1,344 @@
+/* Vivan Clothing - My Account Page (Midnight Navy & Platinum) */
+.ap-section {
+  max-width: 1440px;
+  min-height: 75vh;
+  margin: 0 auto;
+  padding: 36px 32px 84px;
+}
+
+.ap-guest-wrap {
+  max-width: 720px;
+  margin: 48px auto 0;
+  border-radius: 24px;
+  border: 1px solid var(--border-color, #D9E2EC);
+  background: var(--bg-surface, #FFFFFF);
+  padding: 48px 28px;
+  text-align: center;
+}
+
+.ap-guest-title {
+  margin-top: 16px;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-primary, #101828);
+}
+
+.ap-guest-copy {
+  max-width: 440px;
+  margin: 10px auto 0;
+  font-size: 14px;
+  color: var(--text-secondary, #52606D);
+}
+
+.ap-guest-actions {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.ap-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-color, #D9E2EC);
+}
+
+.ap-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary, #52606D);
+  text-decoration: none;
+}
+
+.ap-back-link:hover {
+  color: #0D1B2A;
+}
+
+.ap-title {
+  margin-top: 8px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary, #101828);
+}
+
+.ap-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ap-primary-btn,
+.ap-outline-btn,
+.ap-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ap-primary-btn {
+  border: none;
+  background: #0D1B2A;
+  color: #FFFFFF;
+}
+
+.ap-primary-btn:hover {
+  background: #1B2E45;
+}
+
+.ap-outline-btn {
+  border: 1px solid var(--border-color, #D9E2EC);
+  background: var(--bg-surface, #FFFFFF);
+  color: var(--text-primary, #101828);
+}
+
+.ap-outline-btn:hover {
+  border-color: #0D1B2A;
+}
+
+.ap-logout-btn {
+  border: 1px solid var(--border-color, #D9E2EC);
+  background: var(--bg-surface, #FFFFFF);
+  color: #B42318;
+}
+
+.ap-logout-btn:hover {
+  border-color: #B42318;
+}
+
+.ap-grid {
+  margin-top: 30px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.ap-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ap-card {
+  border-radius: 22px;
+  border: 1px solid var(--border-color, #D9E2EC);
+  background: var(--bg-surface, #FFFFFF);
+  padding: 24px;
+}
+
+.ap-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-secondary, #52606D);
+}
+
+.ap-user-name {
+  margin-top: 10px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary, #101828);
+}
+
+.ap-user-meta {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-secondary, #52606D);
+}
+
+.ap-addr-list {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ap-muted {
+  font-size: 12px;
+  color: var(--text-secondary, #52606D);
+}
+
+.ap-addr-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-color, #D9E2EC);
+  background: var(--bg-body, #F3F5F8);
+  padding: 12px 14px;
+  font-size: 12px;
+}
+
+.ap-addr-label {
+  font-weight: 700;
+  color: var(--text-primary, #101828);
+}
+
+.ap-addr-line {
+  margin-top: 3px;
+  color: var(--text-secondary, #52606D);
+}
+
+.ap-del-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary, #52606D);
+  cursor: pointer;
+  padding: 4px;
+}
+
+.ap-del-btn:hover {
+  color: #B42318;
+}
+
+.ap-addr-form {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ap-addr-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ap-input {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--border-color, #D9E2EC);
+  background: var(--bg-body, #F3F5F8);
+  color: var(--text-primary, #101828);
+  padding: 10px 12px;
+  font-size: 12px;
+  outline: none;
+}
+
+.ap-input:focus {
+  border-color: #0D1B2A;
+  background: var(--bg-surface, #FFFFFF);
+}
+
+.ap-empty-orders {
+  margin-top: 24px;
+  border-radius: 18px;
+  border: 1px dashed var(--border-color, #D9E2EC);
+  padding: 42px 24px;
+  text-align: center;
+}
+
+.ap-empty-orders-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary, #101828);
+}
+
+.ap-orders-list {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ap-order-item {
+  border-radius: 16px;
+  border: 1px solid var(--border-color, #D9E2EC);
+  background: var(--bg-body, #F3F5F8);
+  padding: 16px;
+}
+
+.ap-order-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ap-order-id {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary, #101828);
+}
+
+.ap-order-meta {
+  font-size: 11px;
+  color: var(--text-secondary, #52606D);
+}
+
+.ap-order-right {
+  text-align: right;
+}
+
+.ap-status-badge {
+  display: inline-flex;
+  border-radius: 999px;
+  background: #0D1B2A;
+  color: #FFFFFF;
+  padding: 3px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ap-order-total {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary, #101828);
+}
+
+.ap-order-addr {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color, #D9E2EC);
+  font-size: 12px;
+  color: var(--text-secondary, #52606D);
+}
+
+[data-theme='dark'] .ap-primary-btn,
+[data-theme='dark'] .ap-status-badge {
+  background: #E2E8F0;
+  color: #0D1B2A;
+}
+
+@media (max-width: 960px) {
+  .ap-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .ap-section {
+    padding: 24px 16px 64px;
+  }
+  .ap-addr-row {
+    grid-template-columns: 1fr;
+  }
+}

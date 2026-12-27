@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { X, Truck, ShieldCheck, RotateCcw, MapPin, Heart } from "lucide-react";
 import { formatInr, type ProductItem } from "../data/catalog";
+import "./ProductDetailModal.css";
 
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
 const COLORS = [
-  { name: "Warm Ivory", hex: "#F2EFE9" },
-  { name: "Obsidian Black", hex: "#141517" },
-  { name: "Atelier Copper", hex: "#B87A4B" },
-  { name: "Sandstone Beige", hex: "#C8B8A2" },
+  { name: "Platinum Ivory", hex: "#F3F5F8" },
+  { name: "Midnight Navy", hex: "#0D1B2A" },
+  { name: "Slate Steel", hex: "#334155" },
+  { name: "Sandstone", hex: "#C8B8A2" },
 ];
 
 interface ProductDetailModalProps {
@@ -57,19 +58,18 @@ export function ProductDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
-      <div className="relative grid max-h-[92vh] w-full max-w-4xl overflow-hidden rounded-3xl border border-[#E4E2DD] bg-[#FAF9F7] text-[#111214] dark:border-[#262930] dark:bg-[#0B0C0E] dark:text-[#F5F6F8] md:grid-cols-2">
+    <div className="pd-backdrop" onClick={onClose}>
+      <div className="pd-modal" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close product details"
-          className="absolute right-4 top-4 z-10 rounded-full border border-[#E4E2DD] bg-[#FAF9F7]/90 p-2 backdrop-blur hover:border-[#B87A4B] dark:border-[#262930] dark:bg-[#15171B]/90"
+          className="pd-close-btn"
         >
-          <X className="size-4" />
+          <X size={16} />
         </button>
 
-        {/* Left: Image */}
-        <div className="aspect-[4/3] w-full bg-[#F2F1EE] dark:bg-[#15171B] md:aspect-auto md:h-full">
+        <div className="pd-media">
           <img
             src={product.imageUrl}
             alt={product.name}
@@ -78,65 +78,53 @@ export function ProductDetailModal({
                 e.currentTarget.src = product.fallbackUrl;
               }
             }}
-            className="h-full w-full object-cover"
           />
         </div>
 
-        {/* Right: Details */}
-        <div className="flex flex-col justify-between overflow-y-auto p-6 sm:p-8">
+        <div className="pd-body">
           <div>
-            <span className="inline-block rounded-full border border-[#B87A4B]/40 px-3 py-0.5 text-[11px] font-medium uppercase tracking-wider text-[#B87A4B]">
+            <span className="pd-tag">
               {product.tag} · {product.category}
             </span>
 
-            <h2 className="mt-3 text-2xl font-bold tracking-tight">{product.name}</h2>
-            <p className="mt-2 text-xl font-bold text-[#B87A4B] tabular-nums">
-              {formatInr(product.priceInr)}
-              <span className="ml-2 text-xs font-normal text-[#5A5E66] dark:text-[#9CA3AF]">
-                Incl. of all taxes
-              </span>
-            </p>
+            <h2 className="pd-title">{product.name}</h2>
+            <div className="pd-price-row">
+              <span className="pd-price">{formatInr(product.priceInr)}</span>
+              <span className="pd-tax-note">Incl. of all taxes</span>
+            </div>
 
-            {/* Color Selection */}
-            <div className="mt-6">
-              <p className="text-xs font-semibold uppercase tracking-wider">
-                Color: <span className="font-normal text-[#5A5E66] dark:text-[#9CA3AF]">{color}</span>
-              </p>
-              <div className="mt-2.5 flex items-center gap-2.5">
+            <div className="pd-block">
+              <div className="pd-label-row">
+                <span>
+                  Color: <span className="pd-label-muted">{color}</span>
+                </span>
+              </div>
+              <div className="pd-colors">
                 {COLORS.map((c) => (
                   <button
                     key={c.name}
                     type="button"
                     onClick={() => setColor(c.name)}
                     title={c.name}
-                    className={`size-7 rounded-full border-2 transition ${
-                      color === c.name
-                        ? "scale-110 border-[#B87A4B]"
-                        : "border-[#E4E2DD] dark:border-[#262930]"
-                    }`}
+                    className={`pd-swatch ${color === c.name ? "active" : ""}`}
                     style={{ backgroundColor: c.hex }}
                   />
                 ))}
               </div>
             </div>
 
-            {/* Size Selection */}
-            <div className="mt-6">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wider">Select Size</p>
-                <span className="text-[11px] text-[#B87A4B]">Selected: {size}</span>
+            <div className="pd-block">
+              <div className="pd-label-row">
+                <span>Select Size</span>
+                <span className="pd-label-muted">Selected: {size}</span>
               </div>
-              <div className="mt-2.5 flex flex-wrap gap-2">
+              <div className="pd-sizes">
                 {SIZES.map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => setSize(s)}
-                    className={`min-w-[46px] rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                      size === s
-                        ? "border-[#111214] bg-[#111214] text-[#FAF9F7] dark:border-[#D49A6A] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
-                        : "border-[#E4E2DD] hover:border-[#B87A4B] dark:border-[#262930]"
-                    }`}
+                    className={`pd-size-btn ${size === s ? "active" : ""}`}
                   >
                     {s}
                   </button>
@@ -144,63 +132,50 @@ export function ProductDetailModal({
               </div>
             </div>
 
-            {/* Pincode Delivery Check */}
-            <div className="mt-6 rounded-2xl border border-[#E4E2DD] bg-[#F2F1EE] p-4 dark:border-[#262930] dark:bg-[#15171B]">
-              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider">
-                <MapPin className="size-3.5 text-[#B87A4B]" /> Delivery & Pincode Check
-              </p>
-              <div className="mt-2.5 flex gap-2">
+            <div className="pd-pincode-box">
+              <div className="pd-pincode-head">
+                <MapPin size={14} /> Delivery & Pincode Check
+              </div>
+              <div className="pd-pincode-row">
                 <input
                   value={pincode}
                   onChange={(e) => setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))}
                   placeholder="Enter 6-digit pincode (e.g. 380001)"
-                  className="w-full rounded-xl border border-[#E4E2DD] bg-[#FAF9F7] px-3 py-2 text-xs outline-none dark:border-[#262930] dark:bg-[#0B0C0E]"
+                  className="pd-pincode-input"
                 />
-                <button
-                  type="button"
-                  onClick={checkPincode}
-                  className="rounded-xl bg-[#111214] px-4 py-2 text-xs font-semibold text-[#FAF9F7] hover:bg-[#B87A4B] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
-                >
+                <button type="button" onClick={checkPincode} className="pd-check-btn">
                   Check
                 </button>
               </div>
               {pinMsg && (
-                <p
-                  className={`mt-2 text-xs font-medium ${
-                    pinMsg.ok ? "text-emerald-600 dark:text-emerald-400" : "text-red-500"
-                  }`}
-                >
-                  {pinMsg.text}
-                </p>
+                <p className={`pd-pin-msg ${pinMsg.ok ? "ok" : "err"}`}>{pinMsg.text}</p>
               )}
             </div>
 
-            {/* Trust Badges */}
-            <div className="mt-5 grid grid-cols-3 gap-2 text-center text-[10px] text-[#5A5E66] dark:text-[#9CA3AF]">
-              <div className="rounded-xl border border-[#E4E2DD] p-2 dark:border-[#262930]">
-                <Truck className="mx-auto mb-1 size-3.5 text-[#B87A4B]" />
-                Free Shipping
+            <div className="pd-trust-grid">
+              <div className="pd-trust-card">
+                <Truck size={15} />
+                <span>Free Shipping</span>
               </div>
-              <div className="rounded-xl border border-[#E4E2DD] p-2 dark:border-[#262930]">
-                <RotateCcw className="mx-auto mb-1 size-3.5 text-[#B87A4B]" />
-                7-Day Exchange
+              <div className="pd-trust-card">
+                <RotateCcw size={15} />
+                <span>7-Day Exchange</span>
               </div>
-              <div className="rounded-xl border border-[#E4E2DD] p-2 dark:border-[#262930]">
-                <ShieldCheck className="mx-auto mb-1 size-3.5 text-[#B87A4B]" />
-                Quality Checked
+              <div className="pd-trust-card">
+                <ShieldCheck size={15} />
+                <span>Quality Checked</span>
               </div>
             </div>
           </div>
 
-          {/* Actions */}
-          <div className="mt-6 flex gap-3 border-t border-[#E4E2DD] pt-4 dark:border-[#262930]">
+          <div className="pd-footer">
             <button
               type="button"
               onClick={() => onToggleWish(product.id)}
               aria-label="Toggle wishlist"
-              className="rounded-full border border-[#E4E2DD] px-4 py-3 hover:border-[#B87A4B] dark:border-[#262930]"
+              className="pd-wish-btn"
             >
-              <Heart className={`size-4 ${isWished ? "fill-[#B87A4B] text-[#B87A4B]" : ""}`} />
+              <Heart size={18} fill={isWished ? "currentColor" : "none"} />
             </button>
             <button
               type="button"
@@ -208,7 +183,7 @@ export function ProductDetailModal({
                 onAddToBag(product);
                 onClose();
               }}
-              className="flex-1 rounded-full bg-[#111214] py-3 text-xs font-semibold uppercase tracking-wider text-[#FAF9F7] hover:bg-[#B87A4B] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
+              className="pd-add-btn"
             >
               Add to Bag — {size}
             </button>

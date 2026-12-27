@@ -1,0 +1,253 @@
+/* Vivan Clothing - Signature Editorial Hero & Collection Grid */
+.vf-main {
+  width: 100%;
+  background: var(--bg-body, #F3F5F8);
+}
+
+.vf-hero {
+  position: relative;
+  width: 100%;
+  height: 440px;
+  overflow: hidden;
+  background: #0D1B2A;
+}
+
+.vf-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 0.9s ease, transform 1.1s ease;
+}
+
+.vf-hero-img.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.vf-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(13, 27, 42, 0.88) 0%,
+    rgba(13, 27, 42, 0.50) 48%,
+    rgba(13, 27, 42, 0.12) 100%
+  );
+}
+
+.vf-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 1440px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 32px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.vf-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #CBD5E1;
+}
+
+.vf-title {
+  margin-top: 10px;
+  max-width: 620px;
+  font-size: 46px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+}
+
+.vf-subtitle {
+  margin-top: 10px;
+  max-width: 500px;
+  font-size: 15px;
+  color: #E2E8F0;
+}
+
+.vf-hero-actions {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.vf-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  color: #0D1B2A;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.vf-cta:hover {
+  transform: translateY(-1px);
+  background: #E2E8F0;
+}
+
+.vf-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vf-dot {
+  height: 6px;
+  width: 10px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.vf-dot.active {
+  width: 28px;
+  background: #FFFFFF;
+}
+
+/* Signature 5-Column Collection Showcase */
+.vf-section {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 40px 32px;
+}
+
+.vf-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.vf-section-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary, #101828);
+  letter-spacing: -0.01em;
+}
+
+.vf-section-sub {
+  font-size: 13px;
+  color: var(--text-secondary, #52606D);
+}
+
+.vf-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.vf-card {
+  position: relative;
+  height: 290px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border-color, #D9E2EC);
+  background: #0D1B2A;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.vf-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(13, 27, 42, 0.16);
+}
+
+.vf-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.vf-card:hover img {
+  transform: scale(1.06);
+}
+
+.vf-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(13, 27, 42, 0.88) 0%,
+    rgba(13, 27, 42, 0.18) 55%,
+    transparent 100%
+  );
+}
+
+.vf-card-body {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 18px;
+  z-index: 2;
+  color: #FFFFFF;
+}
+
+.vf-card-title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.vf-card-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #CBD5E1;
+}
+
+@media (max-width: 1100px) {
+  .vf-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .vf-hero {
+    height: 360px;
+  }
+  .vf-hero-content {
+    padding: 0 20px 32px;
+  }
+  .vf-title {
+    font-size: 32px;
+  }
+  .vf-section {
+    padding: 28px 16px;
+  }
+  .vf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .vf-card {
+    height: 220px;
+  }
+}

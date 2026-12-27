@@ -1,0 +1,264 @@
+/* Vivan Clothing - Signature Catalog Grid (Midnight Navy & Platinum) */
+.vc-section {
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 32px 84px;
+  scroll-margin-top: 108px;
+}
+
+.vc-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-color, #D9E2EC);
+}
+
+.vc-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-secondary, #52606D);
+}
+
+.vc-title {
+  margin-top: 4px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary, #101828);
+}
+
+.vc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.vc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vc-tab {
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border-color, #D9E2EC);
+  background: var(--bg-surface, #FFFFFF);
+  color: var(--text-secondary, #52606D);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.vc-tab:hover {
+  border-color: #0D1B2A;
+  color: #0D1B2A;
+}
+
+.vc-tab.active {
+  background: #0D1B2A;
+  color: #FFFFFF;
+  border-color: #0D1B2A;
+}
+
+.vc-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color, #D9E2EC);
+  background: var(--bg-surface, #FFFFFF);
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--text-primary, #101828);
+}
+
+.vc-sort select {
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  color: inherit;
+  outline: none;
+  cursor: pointer;
+}
+
+.vc-grid {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 1024px) {
+  .vc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .vc-section {
+    padding: 12px 16px 64px;
+  }
+  .vc-title {
+    font-size: 24px;
+  }
+  .vc-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+.vc-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--border-color, #D9E2EC);
+  background: var(--bg-surface, #FFFFFF);
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.vc-card:hover {
+  transform: translateY(-4px);
+  border-color: #0D1B2A;
+  box-shadow: 0 18px 36px -22px rgba(13, 27, 42, 0.35);
+}
+
+.vc-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #E2E8F0;
+}
+
+.vc-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.45s ease, transform 0.6s ease;
+}
+
+.vc-media img.primary.hidden-hover {
+  opacity: 0;
+}
+
+.vc-media img.secondary {
+  opacity: 0;
+}
+
+.vc-media img.secondary.visible {
+  opacity: 1;
+}
+
+.vc-card:hover .vc-media img.primary:not(.hidden-hover),
+.vc-card:hover .vc-media img.secondary.visible {
+  transform: scale(1.04);
+}
+
+.vc-wish-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(13, 27, 42, 0.65);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.vc-wish-btn:hover {
+  transform: scale(1.06);
+  background: #0D1B2A;
+}
+
+.vc-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+}
+
+.vc-tag {
+  display: inline-block;
+  border-radius: 999px;
+  border: 1px solid var(--border-color, #D9E2EC);
+  background: var(--bg-body, #F3F5F8);
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary, #52606D);
+}
+
+.vc-card-title {
+  margin-top: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-primary, #101828);
+}
+
+.vc-footer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color, #D9E2EC);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vc-price {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary, #101828);
+}
+
+.vc-add-btn {
+  border: none;
+  border-radius: 999px;
+  background: #0D1B2A;
+  color: #FFFFFF;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.vc-add-btn:hover {
+  background: #1B2E45;
+  transform: translateY(-1px);
+}
+
+[data-theme='dark'] .vc-tab.active,
+[data-theme='dark'] .vc-add-btn {
+  background: #E2E8F0;
+  color: #0D1B2A;
+}
+
+[data-theme='dark'] .vc-tab.active:hover,
+[data-theme='dark'] .vc-add-btn:hover {
+  background: #FFFFFF;
+}

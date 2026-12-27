@@ -1,0 +1,243 @@
+/* Vivan Clothing - Sign In Page (Midnight Navy & Platinum) */
+.lp-section {
+  max-width: 1440px;
+  min-height: 78vh;
+  margin: 0 auto;
+  padding: 48px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lp-card {
+  width: 100%;
+  max-width: 920px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid var(--border-color, #D9E2EC);
+  background: var(--bg-surface, #FFFFFF);
+  box-shadow: 0 20px 45px -28px rgba(13, 27, 42, 0.25);
+}
+
+.lp-editorial {
+  position: relative;
+  background: #0D1B2A;
+  color: #FFFFFF;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 460px;
+}
+
+.lp-editorial img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.36;
+}
+
+.lp-editorial-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(13, 27, 42, 0.92) 0%,
+    rgba(13, 27, 42, 0.45) 55%,
+    rgba(13, 27, 42, 0.65) 100%
+  );
+}
+
+.lp-editorial-content {
+  position: relative;
+  z-index: 2;
+}
+
+.lp-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #CBD5E1;
+}
+
+.lp-editorial-title {
+  margin-top: 14px;
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+}
+
+.lp-editorial-copy {
+  position: relative;
+  z-index: 2;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #E2E8F0;
+}
+
+.lp-form-pane {
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.lp-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary, #52606D);
+  text-decoration: none;
+  width: fit-content;
+}
+
+.lp-back-link:hover {
+  color: #0D1B2A;
+}
+
+.lp-title {
+  margin-top: 18px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary, #101828);
+}
+
+.lp-subtitle {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-secondary, #52606D);
+}
+
+.lp-form {
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lp-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary, #101828);
+}
+
+.lp-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.lp-input-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--text-secondary, #52606D);
+  pointer-events: none;
+  display: inline-flex;
+}
+
+.lp-input {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--border-color, #D9E2EC);
+  background: var(--bg-body, #F3F5F8);
+  color: var(--text-primary, #101828);
+  padding: 11px 40px 11px 40px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.lp-input:focus {
+  border-color: #0D1B2A;
+  background: var(--bg-surface, #FFFFFF);
+}
+
+.lp-eye-btn {
+  position: absolute;
+  right: 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary, #52606D);
+  cursor: pointer;
+  display: inline-flex;
+  padding: 4px;
+}
+
+.lp-eye-btn:hover {
+  color: #0D1B2A;
+}
+
+.lp-error {
+  font-size: 12px;
+  font-weight: 600;
+  color: #B42318;
+}
+
+.lp-submit {
+  width: 100%;
+  border: none;
+  border-radius: 999px;
+  background: #0D1B2A;
+  color: #FFFFFF;
+  padding: 13px 18px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.lp-submit:hover {
+  background: #1B2E45;
+}
+
+.lp-footer-text {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-secondary, #52606D);
+}
+
+.lp-footer-link {
+  font-weight: 600;
+  color: #0D1B2A;
+  text-decoration: none;
+}
+
+.lp-footer-link:hover {
+  text-decoration: underline;
+}
+
+[data-theme='dark'] .lp-submit {
+  background: #E2E8F0;
+  color: #0D1B2A;
+}
+
+[data-theme='dark'] .lp-footer-link {
+  color: #CBD5E1;
+}
+
+@media (max-width: 768px) {
+  .lp-card {
+    grid-template-columns: 1fr;
+  }
+  .lp-editorial {
+    display: none;
+  }
+  .lp-form-pane {
+    padding: 28px 22px;
+  }
+}

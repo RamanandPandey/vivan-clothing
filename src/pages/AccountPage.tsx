@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, LogOut, MapPin, Package, Plus, Shield, Trash2, User } from "lucide-react";
 import { formatInr } from "../data/catalog";
 import type { OrderRecord } from "../components/AccountDashboardModal";
+import "./AccountPage.css";
 
 export interface UserProfile {
   name: string;
@@ -43,24 +44,18 @@ export function AccountPage({
 
   if (!user) {
     return (
-      <section className="mx-auto min-h-[70vh] max-w-[760px] px-5 py-16 text-center lg:px-10">
-        <div className="rounded-3xl border border-[#E4E2DD] bg-[#F2F1EE] p-10 dark:border-[#262930] dark:bg-[#15171B]">
-          <User className="mx-auto size-10 text-[#B87A4B]" />
-          <h1 className="mt-4 text-2xl font-bold tracking-tight">Sign in to your account</h1>
-          <p className="mt-2 text-sm text-[#5A5E66] dark:text-[#9CA3AF]">
+      <section className="ap-section">
+        <div className="ap-guest-wrap">
+          <User size={40} color="#0D1B2A" />
+          <h1 className="ap-guest-title">Sign in to your account</h1>
+          <p className="ap-guest-copy">
             View your order history, saved addresses, and dispatch status.
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link
-              to="/login"
-              className="rounded-full bg-[#111214] px-6 py-2.5 text-xs font-semibold text-[#FAF9F7] transition hover:bg-[#B87A4B] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
-            >
+          <div className="ap-guest-actions">
+            <Link to="/login" className="ap-primary-btn">
               Sign In
             </Link>
-            <Link
-              to="/signup"
-              className="rounded-full border border-[#E4E2DD] px-6 py-2.5 text-xs font-semibold hover:border-[#B87A4B] dark:border-[#262930]"
-            >
+            <Link to="/signup" className="ap-outline-btn">
               Create Account
             </Link>
           </div>
@@ -77,24 +72,17 @@ export function AccountPage({
   };
 
   return (
-    <section className="mx-auto min-h-[75vh] max-w-[1440px] px-5 py-10 lg:px-10">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E4E2DD] pb-5 dark:border-[#262930]">
+    <section className="ap-section">
+      <div className="ap-header">
         <div>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5A5E66] hover:text-[#B87A4B] dark:text-[#9CA3AF]"
-          >
-            <ArrowLeft className="size-3.5" /> Back to Storefront
+          <Link to="/" className="ap-back-link">
+            <ArrowLeft size={14} /> Back to Storefront
           </Link>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">My Account</h1>
+          <h1 className="ap-title">My Account</h1>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onOpenAdmin}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E2DD] px-4 py-2 text-xs font-semibold hover:border-[#B87A4B] dark:border-[#262930]"
-          >
-            <Shield className="size-3.5 text-[#B87A4B]" /> Admin Studio
+        <div className="ap-header-actions">
+          <button type="button" onClick={onOpenAdmin} className="ap-outline-btn">
+            <Shield size={14} /> Admin Studio
           </button>
           <button
             type="button"
@@ -102,134 +90,112 @@ export function AccountPage({
               onLogout();
               navigate("/");
             }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E4E2DD] px-4 py-2 text-xs font-semibold text-red-600 hover:border-red-500 dark:border-[#262930]"
+            className="ap-logout-btn"
           >
-            <LogOut className="size-3.5" /> Sign Out
+            <LogOut size={14} /> Sign Out
           </button>
         </div>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-        <div className="space-y-6">
-          <div className="rounded-3xl border border-[#E4E2DD] bg-[#F2F1EE] p-6 dark:border-[#262930] dark:bg-[#15171B]">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#B87A4B]">Profile</p>
-            <h2 className="mt-2 text-xl font-bold">{user.name}</h2>
-            <p className="mt-1 text-xs text-[#5A5E66] dark:text-[#9CA3AF]">{user.email}</p>
-            {user.phone && (
-              <p className="mt-0.5 text-xs text-[#5A5E66] dark:text-[#9CA3AF]">{user.phone}</p>
-            )}
+      <div className="ap-grid">
+        <div className="ap-left-col">
+          <div className="ap-card">
+            <p className="ap-eyebrow">Profile</p>
+            <h2 className="ap-user-name">{user.name}</h2>
+            <p className="ap-user-meta">{user.email}</p>
+            {user.phone && <p className="ap-user-meta">{user.phone}</p>}
           </div>
 
-          <div className="rounded-3xl border border-[#E4E2DD] bg-[#F2F1EE] p-6 dark:border-[#262930] dark:bg-[#15171B]">
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#B87A4B]">
-              <MapPin className="size-3.5" /> Saved Addresses
+          <div className="ap-card">
+            <p className="ap-eyebrow">
+              <MapPin size={14} /> Saved Addresses
             </p>
 
-            <div className="mt-4 space-y-2.5">
+            <div className="ap-addr-list">
               {addresses.length === 0 ? (
-                <p className="text-xs text-[#5A5E66] dark:text-[#9CA3AF]">
-                  No saved addresses yet.
-                </p>
+                <p className="ap-muted">No saved addresses yet.</p>
               ) : (
                 addresses.map((addr) => (
-                  <div
-                    key={addr.id}
-                    className="flex items-start justify-between gap-3 rounded-2xl border border-[#E4E2DD] bg-[#FAF9F7] p-3 text-xs dark:border-[#262930] dark:bg-[#0B0C0E]"
-                  >
+                  <div key={addr.id} className="ap-addr-item">
                     <div>
-                      <p className="font-semibold">
+                      <p className="ap-addr-label">
                         {addr.label} · {addr.pincode}
                       </p>
-                      <p className="mt-0.5 text-[#5A5E66] dark:text-[#9CA3AF]">{addr.line}</p>
+                      <p className="ap-addr-line">{addr.line}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => onDeleteAddress(addr.id)}
                       aria-label="Delete address"
-                      className="text-[#5A5E66] hover:text-red-600"
+                      className="ap-del-btn"
                     >
-                      <Trash2 className="size-3.5" />
+                      <Trash2 size={14} />
                     </button>
                   </div>
                 ))
               )}
             </div>
 
-            <form onSubmit={handleSaveAddress} className="mt-4 space-y-2.5">
-              <div className="grid grid-cols-2 gap-2">
+            <form onSubmit={handleSaveAddress} className="ap-addr-form">
+              <div className="ap-addr-row">
                 <input
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
                   placeholder="Label (Home / Office)"
-                  className="rounded-xl border border-[#E4E2DD] bg-[#FAF9F7] px-3 py-2 text-xs dark:border-[#262930] dark:bg-[#0B0C0E]"
+                  className="ap-input"
                 />
                 <input
                   value={pincode}
                   onChange={(e) => setPincode(e.target.value)}
                   placeholder="Pincode"
-                  className="rounded-xl border border-[#E4E2DD] bg-[#FAF9F7] px-3 py-2 text-xs dark:border-[#262930] dark:bg-[#0B0C0E]"
+                  className="ap-input"
                 />
               </div>
               <input
                 value={line}
                 onChange={(e) => setLine(e.target.value)}
                 placeholder="Street address, landmark, city"
-                className="w-full rounded-xl border border-[#E4E2DD] bg-[#FAF9F7] px-3 py-2 text-xs dark:border-[#262930] dark:bg-[#0B0C0E]"
+                className="ap-input"
               />
-              <button
-                type="submit"
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#111214] py-2.5 text-xs font-semibold text-[#FAF9F7] transition hover:bg-[#B87A4B] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
-              >
-                <Plus className="size-3.5" /> Save Address
+              <button type="submit" className="ap-primary-btn" style={{ width: "100%" }}>
+                <Plus size={14} /> Save Address
               </button>
             </form>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-[#E4E2DD] bg-[#F2F1EE] p-6 dark:border-[#262930] dark:bg-[#15171B]">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#B87A4B]">
-            <Package className="size-3.5" /> Order History ({orders.length})
+        <div className="ap-card">
+          <p className="ap-eyebrow">
+            <Package size={14} /> Order History ({orders.length})
           </p>
 
           {orders.length === 0 ? (
-            <div className="mt-8 rounded-2xl border border-dashed border-[#E4E2DD] p-10 text-center dark:border-[#262930]">
-              <p className="text-sm font-semibold">No orders placed yet</p>
-              <p className="mt-1 text-xs text-[#5A5E66] dark:text-[#9CA3AF]">
+            <div className="ap-empty-orders">
+              <p className="ap-empty-orders-title">No orders placed yet</p>
+              <p className="ap-muted" style={{ marginTop: 6 }}>
                 Once you place an order, it will appear here with dispatch updates.
               </p>
-              <Link
-                to="/"
-                className="mt-4 inline-flex rounded-full bg-[#111214] px-5 py-2 text-xs font-semibold text-[#FAF9F7] dark:bg-[#D49A6A] dark:text-[#0B0C0E]"
-              >
+              <Link to="/" className="ap-primary-btn" style={{ marginTop: 18 }}>
                 Start Shopping
               </Link>
             </div>
           ) : (
-            <div className="mt-4 space-y-3">
+            <div className="ap-orders-list">
               {orders.map((order) => (
-                <div
-                  key={order.id}
-                  className="rounded-2xl border border-[#E4E2DD] bg-[#FAF9F7] p-4 dark:border-[#262930] dark:bg-[#0B0C0E]"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                <div key={order.id} className="ap-order-item">
+                  <div className="ap-order-top">
                     <div>
-                      <p className="text-sm font-bold">{order.id}</p>
-                      <p className="text-[11px] text-[#5A5E66] dark:text-[#9CA3AF]">
+                      <p className="ap-order-id">{order.id}</p>
+                      <p className="ap-order-meta">
                         {order.date} · {order.itemsCount} item{order.itemsCount > 1 ? "s" : ""}
                       </p>
                     </div>
-                    <div className="text-right">
-                      <span className="inline-flex rounded-full border border-[#B87A4B]/40 bg-[#B87A4B]/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#B87A4B]">
-                        {order.status}
-                      </span>
-                      <p className="mt-1 text-sm font-bold tabular-nums">
-                        {formatInr(order.totalInr)}
-                      </p>
+                    <div className="ap-order-right">
+                      <span className="ap-status-badge">{order.status}</span>
+                      <p className="ap-order-total">{formatInr(order.totalInr)}</p>
                     </div>
                   </div>
-                  <p className="mt-2 border-t border-[#E4E2DD] pt-2 text-[11px] text-[#5A5E66] dark:border-[#262930] dark:text-[#9CA3AF]">
-                    {order.addressSummary}
-                  </p>
+                  <p className="ap-order-addr">{order.addressSummary}</p>
                 </div>
               ))}
             </div>

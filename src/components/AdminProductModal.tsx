@@ -9,6 +9,7 @@ import {
   type ProductColor,
   type ProductItem,
 } from "../data/catalog";
+import "./AdminProductModal.css";
 
 interface AdminProductModalProps {
   open: boolean;
@@ -52,7 +53,7 @@ export function AdminProductModal({
   const [gallery, setGallery] = useState<string[]>([]);
   const [selectedColors, setSelectedColors] = useState<ProductColor[]>(DEFAULT_COLORS.slice(0, 2));
   const [customColorName, setCustomColorName] = useState("");
-  const [customColorHex, setCustomColorHex] = useState("#B87A4B");
+  const [customColorHex, setCustomColorHex] = useState("#0D1B2A");
 
   if (!open) return null;
 
@@ -116,48 +117,47 @@ export function AdminProductModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-[#E4E2DD] bg-[#FAF9F7] text-[#111214] dark:border-[#262930] dark:bg-[#0B0C0E] dark:text-[#F5F6F8]">
-        <div className="flex items-center justify-between border-b border-[#E4E2DD] px-6 py-4 dark:border-[#262930]">
-          <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em]">
-            <Shield className="size-4 text-[#B87A4B]" /> Admin Studio Manager ({products.length})
+    <div className="am-backdrop" onClick={onClose}>
+      <div className="am-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="am-head">
+          <h2 className="am-title">
+            <Shield size={16} /> Admin Studio Manager ({products.length})
           </h2>
-          <button type="button" onClick={onClose} aria-label="Close admin" className="p-1 hover:text-[#B87A4B]">
-            <X className="size-4" />
+          <button type="button" onClick={onClose} aria-label="Close admin" className="am-close-btn">
+            <X size={16} />
           </button>
         </div>
 
-        <div className="flex-1 space-y-6 overflow-y-auto p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E4E2DD] bg-[#F2F1EE] p-4 dark:border-[#262930] dark:bg-[#15171B]">
-            <div className="flex items-center gap-3">
+        <div className="am-body">
+          <div className="am-logo-card">
+            <div className="am-logo-left">
               {brandLogoUrl ? (
-                <img
-                  src={brandLogoUrl}
-                  alt="Vivan Logo"
-                  className="size-11 rounded-xl border border-[#E4E2DD] bg-white p-1 object-contain"
-                />
+                <img src={brandLogoUrl} alt="Vivan Logo" className="am-logo-img" />
               ) : (
-                <div className="flex size-11 items-center justify-center rounded-xl bg-[#111214] text-sm font-bold text-[#FAF9F7]">
-                  V
-                </div>
+                <div className="am-logo-mark">V</div>
               )}
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider">Brand Logo</p>
-                <p className="text-[11px] text-[#5A5E66] dark:text-[#9CA3AF]">
+                <p className="am-card-title">Brand Logo</p>
+                <p className="am-card-sub">
                   Upload PNG/SVG/JPG from PC or reset to default V mark.
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#111214] px-3.5 py-2 text-xs font-semibold text-[#FAF9F7] dark:bg-[#D49A6A] dark:text-[#0B0C0E]">
-                <Upload className="size-3.5" /> Upload Logo
-                <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
+            <div className="am-logo-actions">
+              <label className="am-upload-btn">
+                <Upload size={14} /> Upload Logo
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleLogoUpload}
+                  style={{ display: "none" }}
+                />
               </label>
               {brandLogoUrl && (
                 <button
                   type="button"
                   onClick={() => onChangeBrandLogo("")}
-                  className="rounded-full border border-[#E4E2DD] px-3 py-2 text-xs dark:border-[#262930]"
+                  className="am-reset-btn"
                 >
                   Reset
                 </button>
@@ -165,21 +165,18 @@ export function AdminProductModal({
             </div>
           </div>
 
-          <form
-            onSubmit={handleSubmit}
-            className="grid gap-3 rounded-2xl border border-[#E4E2DD] bg-[#F2F1EE] p-4 dark:border-[#262930] dark:bg-[#15171B] sm:grid-cols-2"
-          >
+          <form onSubmit={handleSubmit} className="am-form">
             <input
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Product Name (e.g. Royal Silk Sherwani)"
-              className="rounded-xl border border-[#E4E2DD] bg-[#FAF9F7] px-3 py-2 text-xs dark:border-[#262930] dark:bg-[#0B0C0E] sm:col-span-2"
+              className="am-input am-span-2"
             />
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as Exclude<CategoryKey, "All">)}
-              className="rounded-xl border border-[#E4E2DD] bg-[#FAF9F7] px-3 py-2 text-xs dark:border-[#262930] dark:bg-[#0B0C0E]"
+              className="am-select"
             >
               {CATEGORY_ORDER.map((cat) => (
                 <option key={cat} value={cat}>
@@ -194,54 +191,56 @@ export function AdminProductModal({
               value={priceInr}
               onChange={(e) => setPriceInr(e.target.value)}
               placeholder="Price in INR"
-              className="rounded-xl border border-[#E4E2DD] bg-[#FAF9F7] px-3 py-2 text-xs dark:border-[#262930] dark:bg-[#0B0C0E]"
+              className="am-input"
             />
             <input
               value={tag}
               onChange={(e) => setTag(e.target.value)}
               placeholder="Tag (e.g. NEW / WINTER)"
-              className="rounded-xl border border-[#E4E2DD] bg-[#FAF9F7] px-3 py-2 text-xs dark:border-[#262930] dark:bg-[#0B0C0E]"
+              className="am-input"
             />
             <input
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
               placeholder="Cover Image URL (optional)"
-              className="rounded-xl border border-[#E4E2DD] bg-[#FAF9F7] px-3 py-2 text-xs dark:border-[#262930] dark:bg-[#0B0C0E]"
+              className="am-input"
             />
 
-            <div className="rounded-xl border border-dashed border-[#B87A4B]/60 bg-[#FAF9F7] p-3 dark:bg-[#0B0C0E] sm:col-span-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 text-xs font-semibold">
-                  <ImageIcon className="size-3.5 text-[#B87A4B]" /> Gallery Photos ({gallery.length})
+            <div className="am-gallery-box am-span-2">
+              <div className="am-gallery-head">
+                <span className="am-gallery-label">
+                  <ImageIcon size={14} /> Gallery Photos ({gallery.length})
                 </span>
-                <label className="cursor-pointer rounded-full border border-[#B87A4B] px-3 py-1 text-[11px] font-semibold text-[#B87A4B]">
+                <label className="am-choose-btn">
                   Choose Photos
                   <input
                     type="file"
                     accept="image/*"
                     multiple
                     onChange={handleGalleryUpload}
-                    className="hidden"
+                    style={{ display: "none" }}
                   />
                 </label>
               </div>
               {gallery.length > 0 && (
-                <div className="mt-2.5 flex flex-wrap gap-2">
+                <div className="am-thumbs">
                   {gallery.map((src, idx) => (
                     <img
                       key={`${idx}-${src.slice(0, 20)}`}
                       src={src}
                       alt={`Gallery ${idx + 1}`}
-                      className="size-14 rounded-lg border border-[#E4E2DD] object-cover"
+                      className="am-thumb"
                     />
                   ))}
                 </div>
               )}
             </div>
 
-            <div className="rounded-xl border border-[#E4E2DD] bg-[#FAF9F7] p-3 dark:border-[#262930] dark:bg-[#0B0C0E] sm:col-span-2">
-              <p className="text-xs font-semibold">Colors</p>
-              <div className="mt-2 flex flex-wrap gap-2">
+            <div className="am-colors-box am-span-2">
+              <p className="am-card-title" style={{ textTransform: "none", letterSpacing: 0 }}>
+                Colors
+              </p>
+              <div className="am-color-pills">
                 {DEFAULT_COLORS.map((c) => {
                   const active = selectedColors.some((sc) => sc.name === c.name);
                   return (
@@ -249,56 +248,44 @@ export function AdminProductModal({
                       key={c.name}
                       type="button"
                       onClick={() => toggleColor(c)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] ${
-                        active ? "border-[#B87A4B] bg-[#B87A4B]/15 font-semibold" : "border-[#E4E2DD]"
-                      }`}
+                      className={`am-color-pill ${active ? "active" : ""}`}
                     >
-                      <span className="size-3 rounded-full border" style={{ backgroundColor: c.hex }} />
+                      <span className="am-color-dot" style={{ backgroundColor: c.hex }} />
                       {c.name}
                     </button>
                   );
                 })}
               </div>
-              <div className="mt-2.5 flex flex-wrap gap-2">
+              <div className="am-custom-color-row">
                 <input
                   value={customColorName}
                   onChange={(e) => setCustomColorName(e.target.value)}
                   placeholder="Custom color name"
-                  className="rounded-lg border border-[#E4E2DD] bg-transparent px-2.5 py-1 text-xs"
+                  className="am-custom-input"
                 />
                 <input
                   type="color"
                   value={customColorHex}
                   onChange={(e) => setCustomColorHex(e.target.value)}
-                  className="h-7 w-10 rounded border-0 bg-transparent"
+                  className="am-color-picker"
                 />
-                <button
-                  type="button"
-                  onClick={addCustomColor}
-                  className="rounded-lg border border-[#B87A4B] px-3 py-1 text-xs font-semibold text-[#B87A4B]"
-                >
+                <button type="button" onClick={addCustomColor} className="am-add-color-btn">
                   + Color
                 </button>
               </div>
             </div>
 
-            <button
-              type="submit"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#111214] py-2.5 text-xs font-semibold uppercase tracking-wider text-[#FAF9F7] hover:bg-[#B87A4B] dark:bg-[#D49A6A] dark:text-[#0B0C0E] sm:col-span-2"
-            >
-              <Plus className="size-3.5" /> Add Product to Catalog
+            <button type="submit" className="am-submit-btn am-span-2">
+              <Plus size={15} /> Add Product to Catalog
             </button>
           </form>
 
-          <div className="space-y-2">
+          <div className="am-list">
             {products.map((item) => (
-              <div
-                key={item.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-[#E4E2DD] bg-[#F2F1EE] px-4 py-2.5 text-xs dark:border-[#262930] dark:bg-[#15171B]"
-              >
-                <div className="truncate">
-                  <span className="font-semibold">{item.name}</span>
-                  <span className="ml-2 text-[#B87A4B]">
+              <div key={item.id} className="am-list-row">
+                <div className="am-list-info">
+                  <span className="am-list-name">{item.name}</span>
+                  <span className="am-list-meta">
                     {item.category} · {formatInr(item.priceInr)}
                   </span>
                 </div>
@@ -306,9 +293,9 @@ export function AdminProductModal({
                   type="button"
                   onClick={() => onDeleteProduct(item.id)}
                   aria-label={`Delete ${item.name}`}
-                  className="p-1 text-[#5A5E66] hover:text-red-500"
+                  className="am-del-btn"
                 >
-                  <Trash2 className="size-4" />
+                  <Trash2 size={15} />
                 </button>
               </div>
             ))}

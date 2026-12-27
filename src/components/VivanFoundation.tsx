@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import heroFallback from "../assets/hero.png";
 import { CATEGORY_META, type CategoryKey } from "../data/catalog";
+import "./VivanFoundation.css";
 
 interface HeroSlide {
   id: string;
@@ -72,9 +73,8 @@ export function VivanFoundation({ onOpenCategoryPage }: VivanFoundationProps) {
   const current = HERO_SLIDES[activeIndex];
 
   return (
-    <main className="w-full">
-      {/* Edge-to-Edge Full-Width Compact Banner (~30% shorter) */}
-      <section className="relative h-[380px] w-full overflow-hidden bg-[#0B0C0E] sm:h-[420px] lg:h-[460px]">
+    <main className="vf-main">
+      <section className="vf-hero">
         {HERO_SLIDES.map((slide, idx) => (
           <img
             key={slide.id}
@@ -85,38 +85,29 @@ export function VivanFoundation({ onOpenCategoryPage }: VivanFoundationProps) {
                 e.currentTarget.src = slide.fallbackUrl;
               }
             }}
-            className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-1000 ${
-              idx === activeIndex ? "scale-105 opacity-100" : "scale-100 opacity-0"
-            }`}
+            className={`vf-hero-img ${idx === activeIndex ? "active" : ""}`}
           />
         ))}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0B0C0E]/85 via-[#0B0C0E]/45 to-transparent" />
+        <div className="vf-hero-overlay" />
 
-        <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end px-5 pb-10 lg:px-10">
-          <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.22em] text-[#D49A6A]">
-            <Sparkles className="size-3.5" /> {current.eyebrow}
+        <div className="vf-hero-content">
+          <p className="vf-eyebrow">
+            <Sparkles size={14} /> {current.eyebrow}
           </p>
-          <h1 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-white sm:text-5xl">
-            {current.title}
-          </h1>
-          <p className="mt-2 max-w-xl text-sm text-[#E5E7EB]/90">{current.subtitle}</p>
-          <div className="mt-5 flex items-center gap-4">
-            <a
-              href="#catalog"
-              className="inline-flex items-center gap-2 rounded-full bg-[#FAF9F7] px-5 py-2.5 text-xs font-semibold text-[#111214] transition hover:bg-[#D49A6A]"
-            >
-              {current.ctaLabel} <ArrowRight className="size-4" />
+          <h1 className="vf-title">{current.title}</h1>
+          <p className="vf-subtitle">{current.subtitle}</p>
+          <div className="vf-hero-actions">
+            <a href="#catalog" className="vf-cta">
+              {current.ctaLabel} <ArrowRight size={16} />
             </a>
-            <div className="flex gap-1.5">
+            <div className="vf-dots">
               {HERO_SLIDES.map((s, idx) => (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => setActiveIndex(idx)}
                   aria-label={`Slide ${idx + 1}`}
-                  className={`h-1.5 rounded-full transition-all ${
-                    idx === activeIndex ? "w-7 bg-[#D49A6A]" : "w-2 bg-white/40"
-                  }`}
+                  className={`vf-dot ${idx === activeIndex ? "active" : ""}`}
                 />
               ))}
             </div>
@@ -124,9 +115,13 @@ export function VivanFoundation({ onOpenCategoryPage }: VivanFoundationProps) {
         </div>
       </section>
 
-      {/* Group Collection Category Tiles (Men, Women, Kids, Lookbook, Winter Wear) */}
-      <section id="explore" className="mx-auto max-w-[1440px] scroll-mt-20 px-5 py-14 lg:px-10">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <section id="explore" className="vf-section">
+        <div className="vf-section-head">
+          <h2 className="vf-section-title">Shop by Collection</h2>
+          <span className="vf-section-sub">Curated essentials for every season</span>
+        </div>
+
+        <div className="vf-grid">
           {TILE_KEYS.map((key) => {
             const meta = CATEGORY_META[key];
             return (
@@ -134,17 +129,13 @@ export function VivanFoundation({ onOpenCategoryPage }: VivanFoundationProps) {
                 key={key}
                 type="button"
                 onClick={() => onOpenCategoryPage?.(key)}
-                className="group relative flex h-64 flex-col justify-end overflow-hidden rounded-3xl border border-[#E4E2DD] bg-[#15171B] p-5 text-left transition hover:-translate-y-1 hover:border-[#B87A4B] dark:border-[#262930]"
+                className="vf-card"
               >
-                <img
-                  src={meta.coverUrl}
-                  alt={meta.title}
-                  className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-                <div className="relative z-10 text-white">
-                  <p className="text-lg font-bold tracking-tight">{meta.title}</p>
-                  <p className="mt-0.5 text-xs text-white/80">{meta.subtitle}</p>
+                <img src={meta.coverUrl} alt={meta.title} />
+                <div className="vf-card-overlay" />
+                <div className="vf-card-body">
+                  <div className="vf-card-title">{meta.title}</div>
+                  <div className="vf-card-sub">{meta.subtitle}</div>
                 </div>
               </button>
             );
