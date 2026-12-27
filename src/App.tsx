@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { SiteLayout } from "./components/SiteLayout";
 import { VivanFoundation } from "./components/VivanFoundation";
 import { CatalogPreview } from "./components/CatalogPreview";
 import { CategoryDetailPage } from "./components/CategoryDetailPage";
-import { BagDrawer, type BagLine } from "./components/BagDrawer";
-import { SearchModal, WishlistModal } from "./components/UtilityModals";
+import { CartPage, type BagLine } from "./pages/CartPage";
+import { WishlistPage } from "./pages/WishlistPage";
+import { SearchModal } from "./components/UtilityModals";
 import { ProductDetailModal } from "./components/ProductDetailModal";
 import { AccountDashboardModal, type OrderRecord } from "./components/AccountDashboardModal";
 import { AdminProductModal } from "./components/AdminProductModal";
@@ -16,10 +18,10 @@ const ORDERS_KEY = "vivan_orders";
 const CATALOG_KEY = "vivan_catalog_v2";
 const LOGO_KEY = "vivan_brand_logo";
 
-export function App() {
-  const [bagOpen, setBagOpen] = useState(false);
+function StorefrontRoutes() {
+  const navigate = useNavigate();
+
   const [searchOpen, setSearchOpen] = useState(false);
-  const [wishOpen, setWishOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<CategoryKey>("All");
@@ -97,7 +99,7 @@ export function App() {
     localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
   }, [orders]);
 
-  const addToBag = (product: ProductItem) => {
+  const addToBag = (product: ProductItem, openBagPage = false) => {
     setLines((prev) => {
       const existing = prev.find((l) => l.product.id === product.id);
       if (existing) {
@@ -105,7 +107,7 @@ export function App() {
       }
       return [...prev, { product, qty: 1 }];
     });
-    setBagOpen(true);
+    if (openBagPage) navigate("/cart");
   };
 
   const toggleWish = (id: string) => {
@@ -126,23 +128,34 @@ export function App() {
 
   const remove = (id: string) => setLines((prev) => prev.filter((l) => l.product.id !== id));
 
-  const handleClearBagAndRecordOrder = () => {
+  const handlePlaceOrder = (payload: {
+    customerName: string;
+    phone: string;
+    pincode: string;
+    address: string;
+    paymentMode: "COD" | "UPI_QR_VERIFY";
+  }) => {
+    const orderId = `VVN-${Math.floor(100000 + Math.random() * 900000)}`;
     const totalInr = lines.reduce((sum, l) => sum + l.product.priceInr * l.qty, 0);
     const itemsCount = lines.reduce((sum, l) => sum + l.qty, 0);
-    if (itemsCount > 0) {
-      setOrders((prev) => [
+
+    setOrders((prev) => [
         {
-          id: `VVN-${Math.floor(100000 + Math.random() * 900000)}`,
-          date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
+          id: orderId,
+          date: new Date().toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          }),
           totalInr,
           itemsCount,
           status: "Confirmed",
-          addressSummary: "Ahmedabad Studio Dispatch",
+          addressSummary: `${payload.paymentMode === "COD" ? "COD" : "UPI"} · ${payload.customerName} · ${payload.pincode} · ${payload.address}`,
         },
         ...prev,
       ]);
-    }
     setLines([]);
+    return orderId;
   };
 
   const bagCount = lines.reduce((sum, l) => sum + l.qty, 0);
@@ -151,82 +164,99 @@ export function App() {
     <SiteLayout
       products={catalog}
       bagCount={bagCount}
-      onOpenBag={() => setBagOpen(true)}
+      onOpenBag={() => navigate("/cart")}
       onOpenSearch={() => setSearchOpen(true)}
-      onOpenWishlist={() => setWishOpen(true)}
+      onOpenWishlist={() => navigate("/wishlist")}
       onOpenAccount={() => setAccountOpen(true)}
       onOpenAdmin={() => setAdminOpen(true)}
       wishlistCount={wishlistIds.length}
       onSelectCategory={(cat) => {
         setDetailCategory(null);
         setActiveCategory(cat);
+        navigate("/");
       }}
       onOpenCategoryPage={(cat) => {
         setDetailCategory(cat);
+        navigate("/");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }}
       onSelectProduct={setSelectedProduct}
       brandLogoUrl={brandLogoUrl}
     >
-      {detailCategory ? (
-        <CategoryDetailPage
-          category={detailCategory}
-          products={catalog}
-          wishlistIds={wishlistIds}
-          onBack={() => setDetailCategory(null)}
-          onToggleWish={toggleWish}
-          onAddToBag={addToBag}
-          onSelectProduct={setSelectedProduct}
+      <Routes>
+        <Route
+          path="/"
+          element={
+            detailCategory ? (
+              <CategoryDetailPage
+                category={detailCategory}
+                products={catalog}
+                wishlistIds={wishlistIds}
+                onBack={() => setDetailCategory(null)}
+                onToggleWish={toggleWish}
+                onAddToBag={(p) => addToBag(p, true)}
+                onSelectProduct={setSelectedProduct}
+              />
+            ) : (
+              <>
+                <VivanFoundation
+                  onOpenCategoryPage={(cat) => {
+                    setDetailCategory(cat);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                />
+                <CatalogPreview
+                  products={catalog}
+                  activeCategory={activeCategory}
+                  onChangeCategory={setActiveCategory}
+                  onAddToBag={(p) => addToBag(p, false)}
+                  onSelectProduct={setSelectedProduct}
+                  wishlistIds={wishlistIds}
+                  onToggleWish={toggleWish}
+                />
+              </>
+            )
+          }
         />
-      ) : (
-        <>
-          <VivanFoundation
-            onOpenCategoryPage={(cat) => {
-              setDetailCategory(cat);
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
-          />
-          <CatalogPreview
-            products={catalog}
-            activeCategory={activeCategory}
-            onChangeCategory={setActiveCategory}
-            onAddToBag={addToBag}
-            onSelectProduct={setSelectedProduct}
-            wishlistIds={wishlistIds}
-            onToggleWish={toggleWish}
-          />
-        </>
-      )}
+        <Route
+          path="/cart"
+          element={
+            <CartPage
+              lines={lines}
+              onInc={inc}
+              onDec={dec}
+              onRemove={remove}
+              onPlaceOrder={handlePlaceOrder}
+            />
+          }
+        />
+        <Route
+          path="/wishlist"
+          element={
+            <WishlistPage
+              products={catalog}
+              wishlistIds={wishlistIds}
+              onToggleWish={toggleWish}
+              onAddToBag={(p) => addToBag(p, true)}
+            />
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
 
       <ProductDetailModal
         product={selectedProduct}
         onClose={() => setSelectedProduct(null)}
-        onAddToBag={addToBag}
+        onAddToBag={(p) => addToBag(p, true)}
         isWished={selectedProduct ? wishlistIds.includes(selectedProduct.id) : false}
         onToggleWish={toggleWish}
-      />
-      <BagDrawer
-        open={bagOpen}
-        lines={lines}
-        onClose={() => setBagOpen(false)}
-        onInc={inc}
-        onDec={dec}
-        onRemove={remove}
-        onClearBag={handleClearBagAndRecordOrder}
       />
       <SearchModal
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
-        onAddToBag={addToBag}
+        onAddToBag={(p) => addToBag(p, true)}
         wishlistIds={wishlistIds}
         onToggleWish={toggleWish}
-      />
-      <WishlistModal
-        open={wishOpen}
-        onClose={() => setWishOpen(false)}
-        wishlistIds={wishlistIds}
-        onToggleWish={toggleWish}
-        onAddToBag={addToBag}
       />
       <AccountDashboardModal
         open={accountOpen}
@@ -243,6 +273,14 @@ export function App() {
         onChangeBrandLogo={setBrandLogoUrl}
       />
     </SiteLayout>
+  );
+}
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <StorefrontRoutes />
+    </BrowserRouter>
   );
 }
 

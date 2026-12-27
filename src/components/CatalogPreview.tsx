@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Heart, ArrowUpDown } from "lucide-react";
 import { formatInr, type CategoryKey, type ProductItem } from "../data/catalog";
 
-const TABS: CategoryKey[] = ["All", "Men", "Women", "Kids", "Lookbook"];
+const TABS: CategoryKey[] = ["All", "New Launch", "Men", "Women", "Kids", "Lookbook", "Winter Wear"];
 type SortKey = "featured" | "price-asc" | "price-desc";
 
 interface CatalogPreviewProps {
