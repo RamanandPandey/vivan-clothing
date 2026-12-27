@@ -6,9 +6,12 @@ import { CatalogPreview } from "./components/CatalogPreview";
 import { CategoryDetailPage } from "./components/CategoryDetailPage";
 import { CartPage, type BagLine } from "./pages/CartPage";
 import { WishlistPage } from "./pages/WishlistPage";
+import { LoginPage } from "./pages/LoginPage";
+import { SignupPage } from "./pages/SignupPage";
+import { AccountPage, type SavedAddress, type UserProfile } from "./pages/AccountPage";
 import { SearchModal } from "./components/UtilityModals";
 import { ProductDetailModal } from "./components/ProductDetailModal";
-import { AccountDashboardModal, type OrderRecord } from "./components/AccountDashboardModal";
+import { type OrderRecord } from "./components/AccountDashboardModal";
 import { AdminProductModal } from "./components/AdminProductModal";
 import { PRODUCTS, type CategoryKey, type ProductItem } from "./data/catalog";
 
@@ -17,16 +20,35 @@ const WISH_KEY = "vivan_wishlist";
 const ORDERS_KEY = "vivan_orders";
 const CATALOG_KEY = "vivan_catalog_v2";
 const LOGO_KEY = "vivan_brand_logo";
+const USER_KEY = "vivan_user";
+const ADDRESS_KEY = "vivan_addresses";
 
 function StorefrontRoutes() {
   const navigate = useNavigate();
 
   const [searchOpen, setSearchOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<CategoryKey>("All");
   const [detailCategory, setDetailCategory] = useState<Exclude<CategoryKey, "All"> | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
+
+  const [user, setUser] = useState<UserProfile | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      return JSON.parse(localStorage.getItem(USER_KEY) || "null");
+    } catch {
+      return null;
+    }
+  });
+
+  const [addresses, setAddresses] = useState<SavedAddress[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      return JSON.parse(localStorage.getItem(ADDRESS_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  });
 
   const [brandLogoUrl, setBrandLogoUrl] = useState<string>(() => {
     if (typeof window === "undefined") return "";
@@ -88,6 +110,15 @@ function StorefrontRoutes() {
   }, [brandLogoUrl]);
 
   useEffect(() => {
+    if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+    else localStorage.removeItem(USER_KEY);
+  }, [user]);
+
+  useEffect(() => {
+    localStorage.setItem(ADDRESS_KEY, JSON.stringify(addresses));
+  }, [addresses]);
+
+  useEffect(() => {
     localStorage.setItem(BAG_KEY, JSON.stringify(lines));
   }, [lines]);
 
@@ -139,7 +170,8 @@ function StorefrontRoutes() {
     const totalInr = lines.reduce((sum, l) => sum + l.product.priceInr * l.qty, 0);
     const itemsCount = lines.reduce((sum, l) => sum + l.qty, 0);
 
-    setOrders((prev) => [
+    if (itemsCount > 0) {
+      setOrders((prev) => [
         {
           id: orderId,
           date: new Date().toLocaleDateString("en-IN", {
@@ -154,6 +186,7 @@ function StorefrontRoutes() {
         },
         ...prev,
       ]);
+    }
     setLines([]);
     return orderId;
   };
@@ -167,7 +200,7 @@ function StorefrontRoutes() {
       onOpenBag={() => navigate("/cart")}
       onOpenSearch={() => setSearchOpen(true)}
       onOpenWishlist={() => navigate("/wishlist")}
-      onOpenAccount={() => setAccountOpen(true)}
+      onOpenAccount={() => navigate(user ? "/account" : "/login")}
       onOpenAdmin={() => setAdminOpen(true)}
       wishlistCount={wishlistIds.length}
       onSelectCategory={(cat) => {
@@ -241,6 +274,32 @@ function StorefrontRoutes() {
             />
           }
         />
+        <Route
+          path="/login"
+          element={<LoginPage onLogin={(u) => setUser(u)} />}
+        />
+        <Route
+          path="/signup"
+          element={<SignupPage onSignup={(u) => setUser(u)} />}
+        />
+        <Route
+          path="/account"
+          element={
+            <AccountPage
+              user={user}
+              orders={orders}
+              addresses={addresses}
+              onAddAddress={(addr) =>
+                setAddresses((prev) => [{ ...addr, id: `addr-${Date.now()}` }, ...prev])
+              }
+              onDeleteAddress={(id) =>
+                setAddresses((prev) => prev.filter((a) => a.id !== id))
+              }
+              onLogout={() => setUser(null)}
+              onOpenAdmin={() => setAdminOpen(true)}
+            />
+          }
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
@@ -257,11 +316,6 @@ function StorefrontRoutes() {
         onAddToBag={(p) => addToBag(p, true)}
         wishlistIds={wishlistIds}
         onToggleWish={toggleWish}
-      />
-      <AccountDashboardModal
-        open={accountOpen}
-        onClose={() => setAccountOpen(false)}
-        orders={orders}
       />
       <AdminProductModal
         open={adminOpen}
