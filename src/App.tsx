@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { SiteLayout } from "./components/SiteLayout";
 import { VivanFoundation } from "./components/VivanFoundation";
 import { CatalogPreview } from "./components/CatalogPreview";
@@ -14,6 +14,7 @@ import { ProductDetailModal } from "./components/ProductDetailModal";
 import { type OrderRecord } from "./components/AccountDashboardModal";
 import { AdminProductModal } from "./components/AdminProductModal";
 import { PRODUCTS, type CategoryKey, type ProductItem } from "./data/catalog";
+import { createOrderInDb, fetchProductsFromDb, logAnalyticsEvent } from "./lib/db";
 
 const BAG_KEY = "vivan_bag";
 const WISH_KEY = "vivan_wishlist";
@@ -22,9 +23,21 @@ const CATALOG_KEY = "vivan_catalog_v2";
 const LOGO_KEY = "vivan_brand_logo";
 const USER_KEY = "vivan_user";
 const ADDRESS_KEY = "vivan_addresses";
+const SESSION_KEY = "vivan_session_id";
+
+function getSessionId(): string {
+  if (typeof window === "undefined") return "ssr";
+  const existing = sessionStorage.getItem(SESSION_KEY);
+  if (existing) return existing;
+  const created = `sess-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  sessionStorage.setItem(SESSION_KEY, created);
+  return created;
+}
 
 function StorefrontRoutes() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const sessionId = getSessionId();
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
@@ -93,6 +106,26 @@ function StorefrontRoutes() {
   });
 
   useEffect(() => {
+    let active = true;
+    fetchProductsFromDb().then((rows) => {
+      if (active && rows && rows.length > 0) {
+        setCatalog(rows);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    void logAnalyticsEvent({
+      sessionId,
+      eventName: "page_view",
+      routePath: location.pathname,
+    });
+  }, [location.pathname, sessionId]);
+
+  useEffect(() => {
     try {
       localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog));
     } catch {
@@ -138,6 +171,13 @@ function StorefrontRoutes() {
       }
       return [...prev, { product, qty: 1 }];
     });
+    void logAnalyticsEvent({
+      sessionId,
+      eventName: "add_to_cart",
+      routePath: location.pathname,
+      productId: product.id,
+      metadata: { priceInr: product.priceInr },
+    });
     if (openBagPage) navigate("/cart");
   };
 
@@ -167,10 +207,19 @@ function StorefrontRoutes() {
     paymentMode: "COD" | "UPI_QR_VERIFY";
   }) => {
     const orderId = `VVN-${Math.floor(100000 + Math.random() * 900000)}`;
-    const totalInr = lines.reduce((sum, l) => sum + l.product.priceInr * l.qty, 0);
+    const subtotalInr = lines.reduce((sum, l) => sum + l.product.priceInr * l.qty, 0);
+    const shippingInr = subtotalInr === 0 || subtotalInr >= 9999 ? 0 : 250;
+    const totalInr = subtotalInr + shippingInr;
     const itemsCount = lines.reduce((sum, l) => sum + l.qty, 0);
 
     if (itemsCount > 0) {
+      const orderItems = lines.map((l) => ({
+        productId: l.product.id,
+        productName: l.product.name,
+        unitPriceInr: l.product.priceInr,
+        qty: l.qty,
+      }));
+
       setOrders((prev) => [
         {
           id: orderId,
@@ -186,6 +235,26 @@ function StorefrontRoutes() {
         },
         ...prev,
       ]);
+
+      void createOrderInDb({
+        id: orderId,
+        customerName: payload.customerName,
+        phone: payload.phone,
+        pincode: payload.pincode,
+        addressLine: payload.address,
+        paymentMode: payload.paymentMode === "COD" ? "COD" : "UPI_GATEWAY",
+        subtotalInr,
+        shippingInr,
+        totalInr,
+        items: orderItems,
+      });
+
+      void logAnalyticsEvent({
+        sessionId,
+        eventName: "purchase",
+        routePath: "/cart",
+        metadata: { orderId, totalInr, itemsCount },
+      });
     }
     setLines([]);
     return orderId;
@@ -213,7 +282,15 @@ function StorefrontRoutes() {
         navigate("/");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }}
-      onSelectProduct={setSelectedProduct}
+      onSelectProduct={(p) => {
+        setSelectedProduct(p);
+        void logAnalyticsEvent({
+          sessionId,
+          eventName: "view_product",
+          routePath: location.pathname,
+          productId: p.id,
+        });
+      }}
       brandLogoUrl={brandLogoUrl}
     >
       <Routes>
@@ -274,14 +351,8 @@ function StorefrontRoutes() {
             />
           }
         />
-        <Route
-          path="/login"
-          element={<LoginPage onLogin={(u) => setUser(u)} />}
-        />
-        <Route
-          path="/signup"
-          element={<SignupPage onSignup={(u) => setUser(u)} />}
-        />
+        <Route path="/login" element={<LoginPage onLogin={(u) => setUser(u)} />} />
+        <Route path="/signup" element={<SignupPage onSignup={(u) => setUser(u)} />} />
         <Route
           path="/account"
           element={
@@ -292,9 +363,7 @@ function StorefrontRoutes() {
               onAddAddress={(addr) =>
                 setAddresses((prev) => [{ ...addr, id: `addr-${Date.now()}` }, ...prev])
               }
-              onDeleteAddress={(id) =>
-                setAddresses((prev) => prev.filter((a) => a.id !== id))
-              }
+              onDeleteAddress={(id) => setAddresses((prev) => prev.filter((a) => a.id !== id))}
               onLogout={() => setUser(null)}
               onOpenAdmin={() => setAdminOpen(true)}
             />
